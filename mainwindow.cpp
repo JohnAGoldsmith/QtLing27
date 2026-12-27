@@ -767,6 +767,16 @@ void MainWindow::load_models(CLexicon* lexicon)
 
 
 // __input
+// If words have already been read, tell the user that this file's words will join them.
+void MainWindow::notify_if_adding_to_lexicon(const QString& file_name)
+{
+    if (get_lexicon()->get_words()->get_count() == 0) { return; }
+    QMessageBox notice(QMessageBox::Information, tr("Adding to the current lexicon"),
+                       tr("Opening %1 will add its words to the current lexicon.").arg(QFileInfo(file_name).fileName()),
+                       QMessageBox::NoButton, this);
+    notice.addButton(tr("Continue"), QMessageBox::AcceptRole);
+    notice.exec();
+}
 void MainWindow::ask_for_filename()
 {   QSettings settings(QCoreApplication::organizationName(), QCoreApplication::applicationName());
     m_name_of_data_file = QFileDialog::getOpenFileName(this);
@@ -786,14 +796,20 @@ void MainWindow::ask_for_filename()
            return;
     }
     settings.setValue("data_file", m_name_of_data_file);
+    notify_if_adding_to_lexicon(m_name_of_data_file);
     QTextStream instream(&file);
     if (m_name_of_data_file.endsWith(".dx1")){
         read_dx1_file(instream);
     } else{
         read_text_file(instream);
     }
+    m_input_files.append(m_name_of_data_file);
 }
 void MainWindow::read_previous_data_file(){
+     if (!m_input_files.isEmpty()){
+         QMessageBox::information(this, tr("Ctrl-D"), tr("Ctrl-D cannot be used again."));
+         return;
+     }
      QSettings settings(QCoreApplication::organizationName(), QCoreApplication::applicationName());
      m_name_of_data_file = settings.value("data_file").toString();
      QFile file(m_name_of_data_file);
@@ -810,6 +826,7 @@ void MainWindow::read_previous_data_file(){
      } else{
          read_text_file(in_stream);
      }
+     m_input_files.append(m_name_of_data_file);
 }
 // __input
 
@@ -864,23 +881,6 @@ void MainWindow::read_file_do_crab()
 
 
 //__output
-bool MainWindow::save()
-{
-    if (curFile.isEmpty()) {
-        return saveAs();
-    } else {
-        return saveFile(curFile);
-    }
-}
-bool MainWindow::saveAs()
-{
-    QFileDialog dialog(this);
-    dialog.setWindowModality(Qt::WindowModal);
-    dialog.setAcceptMode(QFileDialog::AcceptSave);
-    if (dialog.exec() != QDialog::Accepted)
-        return false;
-    return saveFile(dialog.selectedFiles().first());
-}
 void MainWindow::about()
 {
    QMessageBox::about(this, tr("About Application"),
@@ -1125,7 +1125,7 @@ bool MainWindow::ask_to_save()
                                QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
     switch (ret) {
     case QMessageBox::Save:
-        return save();
+        return saveAs();
     case QMessageBox::Cancel:
         return false;
     default:
@@ -1135,22 +1135,6 @@ bool MainWindow::ask_to_save()
 }
 
 
-bool MainWindow::saveFile(const QString &fileName)
-{
-    QFile file(fileName);
-    if (!file.open(QFile::WriteOnly | QFile::Text)) {
-        QMessageBox::warning(this, tr("Application"),
-                             tr("Cannot write file %1:\n%2.")
-                             .arg(QDir::toNativeSeparators(fileName),
-                                  file.errorString()));
-        return false;
-    }
-
-    QTextStream out_corpus_costs(&file);
-    setCurrentFile(fileName);
-    statusBar()->showMessage(tr("File saved"), 2000);
-    return true;
-}
 void MainWindow::setCurrentFile(const QString &fileName)
 {
     curFile = fileName;

@@ -166,6 +166,7 @@ class MainWindow : public QMainWindow
     CLexicon*                               m_my_lexicon;
     QStringList                             m_corpus;
     QString                                 m_name_of_data_file;
+    QStringList                             m_input_files;      // every file read so far; their words are pooled
     QString                                 m_name_of_previous_data_file;
     QString                                 m_name_of_project_file;
     QProgressBar *                          m_ProgressBar;
@@ -287,7 +288,6 @@ private slots:
     void                                    print_prefix_signatures();
     void                                    print_suffix_signatures();
     void                                    read_file_do_crab();
-    bool                                    save();
     bool                                    saveAs();
 
     void                                    read_stems_and_words();
@@ -311,6 +311,7 @@ public:
     void createHorizontalGroupBox();
     void createSplitter();
     void ask_for_filename();
+    void notify_if_adding_to_lexicon(const QString& file_name);
     void ask_for_project_file();
     void read_dx1_file(QTextStream&);
     void read_text_file(QTextStream&);
@@ -342,7 +343,7 @@ public:
     //                      working with files
 
     bool                    ask_to_save();
-    bool                    saveFile(const QString &fileName);
+    bool                    write_analysis(const QString& folder_name, QString& error); // see save_analysis.cpp
     void                    setCurrentFile(const QString &fileName);
     QString                 strippedName(const QString &fullFileName);
     void                    cycle_through_graphic_displays();

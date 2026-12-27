@@ -32,7 +32,7 @@ void MainWindow::createActions()
     saveAsAct = new QAction(saveAsIcon, tr("Save &As ..."), this);
     connect(saveAsAct, &QAction::triggered, this, &MainWindow::saveAs);
     saveAsAct->setShortcuts(QKeySequence::SaveAs);
-    saveAsAct->setStatusTip(tr("Save the document under a new name"));
+    saveAsAct->setStatusTip(tr("Save the stems, signatures and affixes in a new folder"));
 
     // Exit
     const QIcon exitIcon = QIcon::fromTheme("application-exit");

@@ -19,7 +19,9 @@ CWordCollection::~CWordCollection()
 //--------------------//
 void CWordCollection::input_words(QMap<QString, int> word_counts){
     for(auto i = word_counts.begin(), end = word_counts.end(); i != end; i++){
-        add_word(i.key(), i.value());
+        // a word already read from an earlier file keeps its count, and the new count is added to it
+        CWord* pWord = find_or_fail(i.key());
+        add_word(i.key(), i.value() + (pWord ? pWord->count() : 0));
     }
     sort_word_lists();
 }
