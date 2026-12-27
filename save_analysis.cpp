@@ -1,14 +1,13 @@
-// Save As: writes the current analysis to a new folder of plain text files.
+// Save As: writes the current analysis to a new folder of plain text files,
+// inside the analyses folder (MainWindow::m_analyses_folder).
 // Nothing that already exists is ever overwritten.
 
-#include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
-#include <QFileDialog>
 #include <QFileInfo>
+#include <QInputDialog>
 #include <QMessageBox>
-#include <QSettings>
 #include <QStatusBar>
 #include <QTextStream>
 #include <algorithm>
@@ -152,33 +151,42 @@ bool MainWindow::saveAs()
         return false;
     }
 
-    QSettings settings(QCoreApplication::organizationName(), QCoreApplication::applicationName());
-    QDir start(settings.value("save_folder", QDir::homePath()).toString());
-    if (!start.exists()) start = QDir::home();
+    if (!QDir().mkpath(m_analyses_folder)) {
+        QMessageBox::warning(this, tr("Save As"),
+            tr("Cannot create the folder %1.").arg(QDir::toNativeSeparators(m_analyses_folder)));
+        return false;
+    }
+    const QDir analyses(m_analyses_folder);
 
     const QString base = (m_input_files.isEmpty() ? QString("lxa")
                           : QFileInfo(m_input_files.last()).completeBaseName()) + "-analysis";
-    QString suggestion = base;
-    for (int n = 2; start.exists(suggestion); n++) suggestion = base + "-" + QString::number(n);
+    QString name = base;
+    for (int n = 2; analyses.exists(name); n++) name = base + "-" + QString::number(n);
 
-    QString folder_name = start.filePath(suggestion);
     while (true) {
-        folder_name = QFileDialog::getSaveFileName(this, tr("Save the analysis in a new folder named"),
-                                                   folder_name, QString(), nullptr,
-                                                   QFileDialog::DontConfirmOverwrite);
-        if (folder_name.isEmpty()) return false;
-        if (!QFileInfo::exists(folder_name)) break;
-        QMessageBox::warning(this, tr("Save As"),
-            tr("%1 already exists, and nothing will be overwritten.\n\nPlease choose another name.")
-                .arg(QDir::toNativeSeparators(folder_name)));
+        bool ok = false;
+        name = QInputDialog::getText(this, tr("Save As"),
+                                     tr("The analysis will be saved in a new folder inside\n%1\n\nName of the new folder:")
+                                         .arg(QDir::toNativeSeparators(m_analyses_folder)),
+                                     QLineEdit::Normal, name, &ok).trimmed();
+        if (!ok) return false;
+        QString problem;
+        if (name.isEmpty()) problem = tr("Please type a name.");
+        else if (name.contains('/') || name.contains('\\') || name.startsWith('.'))
+            problem = tr("A name cannot contain a slash or begin with a period.");
+        else if (analyses.exists(name))
+            problem = tr("There is already an analysis named %1, and nothing will be overwritten.\n\n"
+                         "Please choose another name.").arg(name);
+        if (problem.isEmpty()) break;
+        QMessageBox::warning(this, tr("Save As"), problem);
     }
+    const QString folder_name = analyses.filePath(name);
 
     QString error;
     if (!write_analysis(folder_name, error)) {
         QMessageBox::warning(this, tr("Save As"), tr("The analysis was not completely saved.\n\n%1").arg(error));
         return false;
     }
-    settings.setValue("save_folder", QFileInfo(folder_name).absolutePath());
     statusBar()->showMessage(tr("Analysis saved in %1").arg(QDir::toNativeSeparators(folder_name)), 10000);
     return true;
 }

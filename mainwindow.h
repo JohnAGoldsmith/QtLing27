@@ -166,6 +166,7 @@ class MainWindow : public QMainWindow
     CLexicon*                               m_my_lexicon;
     QStringList                             m_corpus;
     QString                                 m_name_of_data_file;
+    QString                                 m_analyses_folder;  // every saved analysis is a folder inside this one
     QStringList                             m_input_files;      // every file read so far; their words are pooled
     QString                                 m_name_of_previous_data_file;
     QString                                 m_name_of_project_file;
@@ -291,7 +292,6 @@ private slots:
     bool                                    saveAs();
 
     void                                    read_stems_and_words();
-    void                                    write_stems_and_words();
 
     // for find functionality
     void                                    launch_find_dock();
@@ -343,6 +343,8 @@ public:
     //                      working with files
 
     bool                    ask_to_save();
+    QString                 get_analyses_folder()                               { return m_analyses_folder;}
+    void                    set_analyses_folder(const QString& folder)          { m_analyses_folder = folder;}
     bool                    write_analysis(const QString& folder_name, QString& error); // see save_analysis.cpp
     void                    setCurrentFile(const QString &fileName);
     QString                 strippedName(const QString &fullFileName);

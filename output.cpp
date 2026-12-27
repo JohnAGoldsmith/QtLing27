@@ -11,57 +11,6 @@
 #include "graphics.h"
 #include "cparse.h"
 
-void MainWindow::write_stems_and_words()
-{
-    CLexicon* lexicon = get_lexicon();
-    QString file_name;
-    file_name = "../../../../Dropbox/data/english/lxa/parses.txt";
-    //CStem *     pStem;
-
-    QFile out_file (file_name);
-
-    if (! out_file.open(QFile::WriteOnly | QFile::Text))
-    {
-        qDebug() << "************  no file opened for writing output, file output.cpp";
-        return;
-    }
-
-    QTextStream textstream1 (&out_file);
-    textstream1.setFieldAlignment(QTextStream::AlignRight);
-
-    for (int n = 0; n < lexicon->get_signatures()->get_count(); n++){
-        CSignature* pSig = lexicon->get_signatures()->get_at_sorted(n);
-        textstream1.setFieldWidth(20);
-        textstream1 << pSig->display() << Qt::endl ;
-        for (int t = 0; t < pSig->get_number_of_stems(); t++){
-            textstream1 << pSig->get_stems()->at(t)->display() << Qt::endl ;
-        }
-        textstream1 <<  Qt::endl ;
-    }
-
-    for (int n = 0; n < lexicon->get_prefix_signatures()->get_count(); n++){
-        CSignature* pSig = lexicon->get_prefix_signatures()->get_at_sorted(n);
-        textstream1.setFieldWidth(20);
-        textstream1 << pSig->display() << Qt::endl ;
-        for (int t = 0; t < pSig->get_number_of_stems(); t++){
-            textstream1 << pSig->get_stems()->at(t)->display() << Qt::endl ;
-        }
-        textstream1 <<  Qt::endl ;
-    }
-
-
-    if (false) {
-        for (int n=0; n < lexicon->get_words()->get_word_count(); n++   ){
-            CWord* pWord = lexicon->get_words()->get_word(n);
-            for (int i =0; i<pWord->get_parse_triple_list()->size(); i++){
-                    Parse_triple *  this_triple =pWord->get_parse_triple_list()->at(i);
-                    textstream1.setFieldWidth(20);
-                    textstream1 << pWord->get_key() << "+" <<  this_triple->m_stem  << "+"<< this_triple->m_suffix << Qt::endl ;
-            }
-        }
-    }
-}
-
 void MainWindow::read_stems_and_words()
 {
     CLexicon* lexicon = get_lexicon();

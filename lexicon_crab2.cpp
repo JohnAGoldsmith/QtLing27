@@ -70,9 +70,6 @@ void CLexicon::Crab_2_fast()
 
    // find_parasuffixes();
 
-    if (m_suffix_flag) {
-        m_Signatures->produce_latex ();
-    }
 
 }
 /**
@@ -93,9 +90,6 @@ void CLexicon::Crab_2_slow()
 
     // find_parasuffixes();
 
-    if (m_suffix_flag) {
-        m_Signatures->produce_latex ();
-    }
 
 }
 

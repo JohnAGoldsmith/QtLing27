@@ -54,6 +54,8 @@ class LxaStandardItemModel;
 
 MainWindow::MainWindow()
 {
+    m_analyses_folder = QDir::home().filePath("Dropbox/lxa-analyses");  // beside Dropbox/lxa
+
     m_my_lexicon = new CLexicon(this);
     m_lexicon_list.append (m_my_lexicon);
     CLexicon * lexicon =  m_my_lexicon;
@@ -560,7 +562,6 @@ void MainWindow::do_crab1()
     // remove this:
     //load_models(get_lexicon());
 
-    write_stems_and_words();
     create_or_update_TreeModel(get_lexicon());
     m_graphics_scene->set_signature_collection(get_lexicon()->get_active_signature_collection());
     m_leftTreeView->expandAll();
@@ -581,7 +582,6 @@ void MainWindow::do_crab2_fast()
 {   statusBar()->showMessage("Crab 2: Good sigs inside bad (fast).");
     CLexicon* lexicon = get_lexicon();
     lexicon->Crab_2_fast();
-    write_stems_and_words();
     create_or_update_TreeModel(get_lexicon());
     m_graphics_scene->set_signature_collection(get_lexicon()->get_active_signature_collection());
     m_leftTreeView->expandAll();
@@ -600,7 +600,6 @@ void MainWindow::do_crab2_slow()
     CLexicon* lexicon = get_lexicon();
     lexicon->Crab_2_slow();
     //load_models(get_lexicon());
-    write_stems_and_words();
     create_or_update_TreeModel(get_lexicon());
     m_graphics_scene->set_signature_collection(get_lexicon()->get_active_signature_collection());
     m_leftTreeView->expandAll();
@@ -626,7 +625,6 @@ void MainWindow::do_crab3()
         print_prefix_signatures();
     m_leftTreeView->expandAll();
     m_leftTreeView->resizeColumnToContents(0);
-    write_stems_and_words();
     get_lexicon()->get_suffix_flag()?
         get_lexicon()->get_suffixal_signatures()->sort_signatures_by_subsets():
         get_lexicon()->get_prefix_signatures()->sort_signatures_by_subsets();
@@ -647,7 +645,6 @@ void MainWindow::do_crab4()
         print_prefix_signatures();
     m_leftTreeView->expandAll();
     m_leftTreeView->resizeColumnToContents(0);
-    write_stems_and_words();
     get_lexicon()->get_suffix_flag()?
         get_lexicon()->get_suffixal_signatures()->sort_signatures_by_subsets():
         get_lexicon()->get_prefix_signatures()->sort_signatures_by_subsets();

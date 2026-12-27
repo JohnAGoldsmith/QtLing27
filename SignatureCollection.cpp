@@ -405,16 +405,7 @@ void CSignatureCollection::compute_signature_transforms(bool suffix_flag, QTextS
         sig_iter.value()->compute_signature_transforms(suffix_flag, sig_transforms);
     }
 }
-void CSignatureCollection::produce_latex(){
-
-    QString file_name;
-    file_name = "../../../../Dropbox/data/english/lxa/signatures.txt";
-    QFile out_file (file_name);
-    if (! out_file.open(QFile::WriteOnly | QFile::Text))
-    {   qDebug() << "************  no file opened for writing output, file output.cpp";
-        return;
-    }
-    QTextStream textstream (&out_file);
+void CSignatureCollection::produce_latex(QTextStream& textstream){
     textstream.setFieldAlignment(QTextStream::AlignRight);
     QMap<int, int> max_column_width;
     int number_of_columns = 5;
@@ -469,6 +460,5 @@ void CSignatureCollection::produce_latex(){
 
 
     result.append(Latex.tabular_ending());
-    out_file.close();
 
 }

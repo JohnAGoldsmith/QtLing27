@@ -94,6 +94,6 @@ public:
     void                                    check_singleton_signatures(const QString& message);
 
     void                                    calculate_sig_robustness();
-    void                                    produce_latex();
+    void                                    produce_latex(QTextStream& textstream);
 };
 #endif // CSIGNATURECOLLECTION_H
