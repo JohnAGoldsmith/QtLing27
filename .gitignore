@@ -1,0 +1,20 @@
+# Build output
+build/
+build-*/
+*.o
+moc_*
+Makefile
+.qmake.stash
+
+# Qt Creator personal settings
+*.pro.user*
+.qtcreator/
+*.autosave
+
+# Editor and Dropbox leftovers
+*~
+\#*\#
+*conflicted copy*
+
+# Never commit credentials
+gitkey
