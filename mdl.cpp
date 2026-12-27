@@ -1,4 +1,6 @@
 #include "qfile.h"
+#include <QDateTime>
+#include <QDir>
 #include "mdl.h"
 #include "Lexicon.h"
 #include "WordCollection.h"
@@ -8,7 +10,8 @@
 // ==============================  MDL ============================================  //
 
 
-double CLexicon::compute_MDL(){
+// Writes four new report files in the folder; never overwrites.
+bool CLexicon::compute_MDL(const QString& folder_name, QString& error){
 
     /*
     Grammar:
@@ -31,23 +34,21 @@ double CLexicon::compute_MDL(){
 
     MDL MDL(this);
 
-    QFile distributions("MDL_distributions.txt");
-    distributions.open(QIODevice::WriteOnly | QIODevice::Text);
+    const QDir folder(folder_name);
+    QFile distributions(folder.filePath("MDL_distributions.txt"));
+    QFile summaries(folder.filePath("MDL_summary_reports.txt"));
+    QFile corpus_costs(folder.filePath("MDL_report_on_corpus_costs.txt"));
+    QFile grammar_file(folder.filePath("MDL_grammar.txt"));
+    for (QFile* file : {&distributions, &summaries, &corpus_costs, &grammar_file}){
+        if (!file->open(QIODevice::WriteOnly | QIODevice::NewOnly | QIODevice::Text)){
+            error = QObject::tr("Cannot create %1:\n%2").arg(QDir::toNativeSeparators(file->fileName()), file->errorString());
+            return false;
+        }
+    }
     QTextStream out_distributions(&distributions);
-
-    QFile summaries("MDL_summary_reports.txt");
-    summaries.open(QIODevice::WriteOnly | QIODevice::Text);
     QTextStream out_summaries(&summaries);
-
-    QFile corpus_costs("MDL_report_on_corpus_costs.txt");
-    corpus_costs.open(QIODevice::WriteOnly | QIODevice::Text);
     QTextStream out_corpus(&corpus_costs);
-
-    QFile grammar_file("MDL_grammar.txt");
-    grammar_file.open(QIODevice::WriteOnly | QIODevice::Text);
     QTextStream out_grammar(&grammar_file);
-
-
 
     CSignatureCollection * pSigs;
     if (m_suffix_flag){
@@ -73,9 +74,16 @@ double CLexicon::compute_MDL(){
     MDL.reports(out_summaries);
     MDL.print_grammar(out_grammar);
 
-    grammar_file.close();
-
-    return MDL.this_MDL;
+    // Record the date in info.txt, since the dates of the files themselves can change when they are copied.
+    QFile info(folder.filePath("info.txt"));
+    if (!info.open(QIODevice::Append | QIODevice::Text)){
+        error = QObject::tr("Cannot add the date to %1:\n%2").arg(QDir::toNativeSeparators(info.fileName()), info.errorString());
+        return false;
+    }
+    QTextStream(&info) << QObject::tr("\nMDL files (%1) computed on %2\n")
+                          .arg(m_suffix_flag ? QObject::tr("suffixes") : QObject::tr("prefixes"),
+                               QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm"));
+    return true;
 }
 
 
@@ -109,6 +117,7 @@ MDL::MDL(CLexicon* lexicon)
     stem_plus_affix_content_in_bits_Architecture_1 = 0.0;
     grammar_length_in_bits = 0.0;
 
+    pointers_to_signatures_Choice_3 = 0.0;
     choice_of_stems_within_sigs_Choice_4 = 0.0;
 
     total_cost_of_affix_choice_within_all_signatures_Choice_2 = 0.0;

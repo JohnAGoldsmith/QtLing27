@@ -167,6 +167,7 @@ class MainWindow : public QMainWindow
     QStringList                             m_corpus;
     QString                                 m_name_of_data_file;
     QString                                 m_analyses_folder;  // every saved analysis is a folder inside this one
+    QString                                 m_saved_folder;     // where the current analysis is saved; empty if it has changed since
     QStringList                             m_input_files;      // every file read so far; their words are pooled
     QString                                 m_name_of_previous_data_file;
     QString                                 m_name_of_project_file;
@@ -286,8 +287,6 @@ private slots:
     void                                    do_MDL();
     void                                    documentWasModified();
     void                                    newFile();
-    void                                    print_prefix_signatures();
-    void                                    print_suffix_signatures();
     void                                    read_file_do_crab();
     bool                                    saveAs();
 

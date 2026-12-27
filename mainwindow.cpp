@@ -374,6 +374,7 @@ void MainWindow::keyPressEvent(QKeyEvent* ke)
     }*/
     case Qt::Key_9:{
         get_lexicon()->step11_find_allomorphic_signatures();
+        m_saved_folder.clear();
         break;
     }
     case Qt::Key_C:
@@ -537,10 +538,24 @@ void MainWindow::keyPressEvent(QKeyEvent* ke)
     }
     }
 }
+// The MDL reports go into the folder of the analysis they describe. If the current
+// analysis has not been saved since it last changed, it is saved first.
 void MainWindow::do_MDL()
 {
-
-    get_lexicon()->compute_MDL();
+    if (m_saved_folder.isEmpty() || !QFileInfo::exists(m_saved_folder)){
+        if (!saveAs()) { return; }
+    }
+    if (QFileInfo::exists(QDir(m_saved_folder).filePath("MDL_summary_reports.txt"))){
+        QMessageBox::information(this, tr("MDL"), tr("The MDL files for this analysis are already in\n%1")
+                                 .arg(QDir::toNativeSeparators(m_saved_folder)));
+        return;
+    }
+    QString error;
+    if (!get_lexicon()->compute_MDL(m_saved_folder, error)){
+        QMessageBox::warning(this, tr("MDL"), tr("The MDL files were not written.\n\n%1").arg(error));
+        return;
+    }
+    statusBar()->showMessage(tr("MDL files saved in %1").arg(QDir::toNativeSeparators(m_saved_folder)), 10000);
 }
 void MainWindow::do_crab1_suffixes()
 {
@@ -558,6 +573,7 @@ void MainWindow::do_crab1()
 {   statusBar()->showMessage("Crab, phase 1.");
     CLexicon* lexicon = get_lexicon();
     lexicon->Crab_1();
+    m_saved_folder.clear();
 
     // remove this:
     //load_models(get_lexicon());
@@ -582,6 +598,7 @@ void MainWindow::do_crab2_fast()
 {   statusBar()->showMessage("Crab 2: Good sigs inside bad (fast).");
     CLexicon* lexicon = get_lexicon();
     lexicon->Crab_2_fast();
+    m_saved_folder.clear();
     create_or_update_TreeModel(get_lexicon());
     m_graphics_scene->set_signature_collection(get_lexicon()->get_active_signature_collection());
     m_leftTreeView->expandAll();
@@ -599,6 +616,7 @@ void MainWindow::do_crab2_slow()
 {   statusBar()->showMessage("Crab 2a: Good sigs inside bad (slow).");
     CLexicon* lexicon = get_lexicon();
     lexicon->Crab_2_slow();
+    m_saved_folder.clear();
     //load_models(get_lexicon());
     create_or_update_TreeModel(get_lexicon());
     m_graphics_scene->set_signature_collection(get_lexicon()->get_active_signature_collection());
@@ -617,12 +635,9 @@ void MainWindow::do_crab3()
 {   statusBar()->showMessage("Crab Nebula, phase 3: repair low entropy signatures.");
     CLexicon* lexicon = get_lexicon();
     lexicon->Crab_3();
+    m_saved_folder.clear();
     //load_models(lexicon);
     create_or_update_TreeModel(lexicon);
-    if (lexicon->get_suffix_flag())
-        print_suffix_signatures();
-    else
-        print_prefix_signatures();
     m_leftTreeView->expandAll();
     m_leftTreeView->resizeColumnToContents(0);
     get_lexicon()->get_suffix_flag()?
@@ -637,12 +652,9 @@ void MainWindow::do_crab4()
 {   statusBar()->showMessage("Crab 4: split complex morphemes.");
     CLexicon* lexicon = get_lexicon();
     lexicon->Crab_4();
+    m_saved_folder.clear();
     //load_models(lexicon);
     create_or_update_TreeModel(lexicon);
-    if (lexicon->get_suffix_flag())
-        print_suffix_signatures();
-    else
-        print_prefix_signatures();
     m_leftTreeView->expandAll();
     m_leftTreeView->resizeColumnToContents(0);
     get_lexicon()->get_suffix_flag()?
@@ -658,6 +670,7 @@ void MainWindow::do_crab5(){
     statusBar()->showMessage("Crab 5: simple compounds...");
         CLexicon* lexicon = get_lexicon();
         lexicon->Crab_5();
+        m_saved_folder.clear();
         //load_models(lexicon);
         create_or_update_TreeModel(lexicon);
         m_leftTreeView->expandAll();
@@ -672,6 +685,7 @@ void MainWindow::do_crab_compounds(){
     statusBar()->showMessage("Crab compounds: simple compounds...");
         CLexicon* lexicon = get_lexicon();
         lexicon->Crab_compounds();
+        m_saved_folder.clear();
         //load_models(lexicon);
         create_or_update_TreeModel(lexicon);
         m_leftTreeView->expandAll();
@@ -845,6 +859,7 @@ void MainWindow::read_dx1_file (QTextStream & in_stream){
         }
     }
     get_lexicon()->input_words(word_counts);
+    m_saved_folder.clear();
     if (m_word_model){delete m_word_model;}
     m_word_model = new wordmodel(get_lexicon()->get_word_collection());
     m_word_model_proxy_1 ->setSourceModel(m_word_model);
@@ -863,6 +878,7 @@ void MainWindow::read_text_file (QTextStream & in_stream){
         }
     }
     get_lexicon()->input_words(word_counts);
+    m_saved_folder.clear();
     if (m_word_model){delete m_word_model;}
     m_word_model = new wordmodel(get_lexicon()->get_word_collection());
     m_word_model_proxy_1 ->setSourceModel(m_word_model);
@@ -887,77 +903,6 @@ void MainWindow::about()
 void MainWindow::documentWasModified()
 {
 
-}
-void MainWindow::print_suffix_signatures()
-{
-    int count = 0;
-    CStem *  pStem;
-    QString filename = "swahili-suffix-signatures.txt";
-    QFile file (filename);
-    if (file.open(QIODevice::ReadWrite)){
-        QTextStream textstream1( &file);
-    QStringList labels;
-    labels  << tr("signature") << "stem count" << "robustness"<< "fullness";
-    CSignatureCollection * signatures = get_lexicon()->get_suffix_signatures();
-    CSignature*         pSig;
-    signatures->sort(SIG_BY_AFFIX_COUNT);
-    double threshold = signatures->get_lexicon()->get_entropy_threshold_for_positive_signatures();
-    for (int signo = 0; signo<signatures->get_count(); signo++)
-    {   pSig = signatures->get_at_sorted(signo);
-        if (pSig->get_stem_entropy() < threshold){continue;}
-        textstream1 << pSig->get_key()    << Qt::endl << Qt::endl;
-        CStem_ptr_list_iterator stem_iter (*pSig->get_stems());
-        while (stem_iter.hasNext()){
-            pStem = stem_iter.next();
-            textstream1 << pStem->get_key() << "\t";
-            count++;
-            if (count ==5){
-                count = 0;
-                textstream1 << Qt::endl;
-            }
-        }
-        textstream1 << Qt::endl << Qt::endl;
-        count = 0;
-     }
-     textstream1 << Qt::endl;
-     }
-     file.close();
-}
-void MainWindow::print_prefix_signatures()
-{
-    //CSignature* pSig;
-    int count = 0;
-    CStem *  pStem;
-    QString filename = "swahili-prefix-signatures.txt";
-    QFile file (filename);
-    if (file.open(QIODevice::ReadWrite)){
-        QTextStream textstream1( &file);
-    QStringList labels;
-    labels  << tr("signature") << "stem count" << "robustness"<< "fullness";
-    CSignatureCollection * signatures = get_lexicon()->get_prefix_signatures();
-    CSignature*         pSig;
-    signatures->sort(SIG_BY_AFFIX_COUNT);
-    double threshold = signatures->get_lexicon()->get_entropy_threshold_for_positive_signatures();
-    for (int signo = 0; signo<signatures->get_count(); signo++)
-    {   pSig = signatures->get_at_sorted(signo);
-        if (pSig->get_stem_entropy() < threshold){continue;}
-        textstream1 << pSig->get_key()    << Qt::endl << Qt::endl;
-        CStem_ptr_list_iterator stem_iter (*pSig->get_stems());
-        while (stem_iter.hasNext()){
-            pStem = stem_iter.next();
-            textstream1 << pStem->get_key() << "\t";
-            count++;
-            if (count ==5){
-                count = 0;
-                textstream1 << Qt::endl;
-            }
-        }
-        textstream1 << Qt::endl << Qt::endl;
-        count = 0;
-     }
-     textstream1 << Qt::endl;
-     }
-     file.close();
 }
 void MainWindow::launch_find_dock()
 {

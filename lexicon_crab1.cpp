@@ -426,7 +426,6 @@ void CLexicon::step4_create_signatures(const QString& name_of_calling_function,
     m_suffix_flag ?
         m_Signatures->calculate_stem_entropy():
         m_PrefixSignatures->calculate_stem_entropy();
-    print_signature_transforms();
 }
 
 

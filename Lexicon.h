@@ -229,7 +229,7 @@ public:
                                                                             QString name_of_calling_function);
     void                                        change_minimum_stem_count(int count) {M_MINIMUM_STEM_COUNT = count;}
     //double                                      compute_MDL_1(); // for MDL project with Marina E.
-    double                                      compute_MDL(); // for MDL project with Marina E.
+    bool                                        compute_MDL(const QString& folder_name, QString& error); // for MDL project with Marina E.
     CSignature *                                find_signature_of_stem(QString stem, bool suffix_flag);
     CSignatureCollection*                       get_active_signature_collection();
     CStemCollection*                            get_active_stem_collection();

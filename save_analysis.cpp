@@ -187,6 +187,7 @@ bool MainWindow::saveAs()
         QMessageBox::warning(this, tr("Save As"), tr("The analysis was not completely saved.\n\n%1").arg(error));
         return false;
     }
+    m_saved_folder = folder_name;
     statusBar()->showMessage(tr("Analysis saved in %1").arg(QDir::toNativeSeparators(folder_name)), 10000);
     return true;
 }
