@@ -196,17 +196,30 @@ bool compare_stems_of_sig(const CStem* pStem1, const CStem* pStem2)
 {
  return  pStem1->get_key() < pStem2->get_key();
 }
-bool compare_stems_of_sig_by_count(const CStem* pStem1, const CStem* pStem2)
-{
- return  pStem1->get_count() >pStem2->get_count();
-}
 void CSignature::sort_stems(){
     //qSort(m_Stems->begin(), m_Stems->end(), compare_stems_of_sig);
      std::sort(m_Stems.begin(), m_Stems.end(), compare_stems_of_sig);
 }
-void CSignature::sort_stems_by_count(){
-    //qSort(m_Stems->begin(), m_Stems->end(), compare_stems_of_sig_by_count);
-    std::sort(m_Stems.begin(), m_Stems.end(), compare_stems_of_sig_by_count);
+// Groups the stems by the letter next to the affix (the letter whose entropy is computed in
+// calculate_stem_entropy), rarest letter first; within a group, by count and then alphabetically.
+QList<CStem*> CSignature::get_stems_by_edge_letter(){
+    auto edge_letter = [this](const CStem* stem){
+        return m_SuffixFlag ? stem->get_key().right(1) : stem->get_key().left(1);
+    };
+    QMap<QString, int> letter_counts;
+    for (const CStem* stem : std::as_const(m_Stems)) { letter_counts[edge_letter(stem)]++; }
+
+    QList<CStem*> stems = m_Stems;
+    std::sort(stems.begin(), stems.end(), [&](const CStem* stem1, const CStem* stem2){
+        const QString letter1 = edge_letter(stem1), letter2 = edge_letter(stem2);
+        if (letter1 != letter2){
+            const int count1 = letter_counts.value(letter1), count2 = letter_counts.value(letter2);
+            return count1 != count2 ? count1 < count2 : letter1 < letter2;
+        }
+        if (stem1->get_count() != stem2->get_count()) { return stem1->get_count() > stem2->get_count(); }
+        return stem1->get_key() < stem2->get_key();
+    });
+    return stems;
 }
 
 

@@ -460,6 +460,13 @@ void CLexicon::step4c_create_stem_then_link_sig_and_stem(CSignature * pSig,  QSt
         pStem = m_prefixal_stems->find_or_add(stem);
     pStem->add_signature(pSig);
     pStem->increment_word_type_count(pSig->get_number_of_affixes());
+    // a stem's count is the number of occurrences in the corpus of the words it forms in its signature
+    int count = 0;
+    foreach (QString affix, pSig->get_affix_string_list()){
+        CWord* pWord = m_Words->find_or_fail(CParse(stem, affix, m_suffix_flag).display());
+        if (pWord) { count += pWord->count(); }
+    }
+    pStem->set_count(count);
     pSig->add_stem_pointer(pStem);
     stem_autobiography_positive_notice(this, stem, name_of_calling_function, pSig->get_key());
 }

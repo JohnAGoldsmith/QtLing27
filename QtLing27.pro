@@ -105,6 +105,7 @@ SOURCES += allosignatures.cpp \
            parsemodel.cpp \
            parsings.cpp \
            save_analysis.cpp \
+           shortcuts_panel.cpp \
            Signature.cpp \
            sig_pair.cpp \
            signature_graph.cpp \

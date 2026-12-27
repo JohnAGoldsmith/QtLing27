@@ -13,6 +13,7 @@
 #include <QStandardItemModel>
 #include <QList>
 #include <QFile>
+#include <QStringConverter>
 #include <QTextStream>
 #include <QString>
 #include <algorithm>
@@ -172,7 +173,15 @@ MainWindow::MainWindow()
     m_mainSplitter->addWidget(m_leftTreeView);
     m_mainSplitter->addWidget(m_rightSplitter);
 
-    setCentralWidget(m_mainSplitter);
+    // the keyboard shortcuts, always visible, across the bottom
+    QWidget* shortcuts_panel = create_shortcuts_panel();
+    QSplitter* window_splitter = new QSplitter(Qt::Vertical);
+    window_splitter->addWidget(m_mainSplitter);
+    window_splitter->addWidget(shortcuts_panel);
+    window_splitter->setStretchFactor(0,1);
+    window_splitter->setStretchFactor(1,0);
+    window_splitter->setSizes(QList<int>() << 1000 << shortcuts_panel->sizeHint().height());
+    setCentralWidget(window_splitter);
 
     m_ProgressBar  = new QProgressBar(this);
     m_ProgressBar->setVisible(true);
@@ -788,6 +797,14 @@ void MainWindow::notify_if_adding_to_lexicon(const QString& file_name)
     notice.addButton(tr("Continue"), QMessageBox::AcceptRole);
     notice.exec();
 }
+// Files are read as UTF-8 (or as the byte-order mark says, if there is one).
+// Older files, which are not valid UTF-8, are read as Latin-1.
+static QString decode_text(const QByteArray& bytes)
+{
+    QStringDecoder decoder(QStringConverter::encodingForData(bytes).value_or(QStringConverter::Utf8));
+    const QString text = decoder.decode(bytes);
+    return decoder.hasError() ? QString::fromLatin1(bytes) : text;
+}
 void MainWindow::ask_for_filename()
 {   QSettings settings(QCoreApplication::organizationName(), QCoreApplication::applicationName());
     m_name_of_data_file = QFileDialog::getOpenFileName(this);
@@ -808,7 +825,8 @@ void MainWindow::ask_for_filename()
     }
     settings.setValue("data_file", m_name_of_data_file);
     notify_if_adding_to_lexicon(m_name_of_data_file);
-    QTextStream instream(&file);
+    QString text = decode_text(file.readAll());
+    QTextStream instream(&text);
     if (m_name_of_data_file.endsWith(".dx1")){
         read_dx1_file(instream);
     } else{
@@ -831,7 +849,8 @@ void MainWindow::read_previous_data_file(){
                                  .arg(QDir::toNativeSeparators(m_name_of_data_file), file.errorString()));
             return;
      }
-     QTextStream in_stream(&file);
+     QString text = decode_text(file.readAll());
+     QTextStream in_stream(&text);
      if (m_name_of_data_file.endsWith(".dx1")){
          read_dx1_file(in_stream);
      } else{

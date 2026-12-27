@@ -255,6 +255,7 @@ public:
     void                                    display_epositive_prefix_signatures(CLexicon*);
     void                                    display_signature_graph_edges(CLexicon* );
     void                                    display_hypotheses(CLexicon*);
+    QWidget*                                create_shortcuts_panel();   // see shortcuts_panel.cpp
     void                                    do_crab1();
     CLexicon*                               get_lexicon()                       { return m_my_lexicon;  }
     QList<CLexicon*>*                       get_lexica()                        { return& m_lexicon_list; }

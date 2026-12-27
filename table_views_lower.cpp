@@ -410,11 +410,11 @@ void LowerTableView::table_signature(CSignature* pSig ){
     m_my_current_model->appendRow(item_list);
     item_list.clear();
     CStem* pStem;
-    pSig->sort_stems_by_count();
+    const QList<CStem*> stems = pSig->get_stems_by_edge_letter();
     int stemno = 0;
     while (stemno < pSig->get_number_of_stems()) {
         for (int colno =0; colno<number_of_columns; colno++){
-                pStem = pSig->get_stems()->at(stemno);
+                pStem = stems.at(stemno);
                 pItem1 = new QStandardItem(pStem->get_key() );
                 item_list.append(pItem1);
                 pItem2 = new QStandardItem(QString::number(pStem->get_count() ));

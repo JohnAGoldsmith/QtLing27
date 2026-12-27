@@ -31,14 +31,14 @@ void MainWindow::createActions()
     const QIcon saveAsIcon = QIcon::fromTheme("document-save-as");
     saveAsAct = new QAction(saveAsIcon, tr("Save &As ..."), this);
     connect(saveAsAct, &QAction::triggered, this, &MainWindow::saveAs);
-    saveAsAct->setShortcuts(QKeySequence::SaveAs);
+    saveAsAct->setShortcut(QKeySequence("Ctrl+Shift+S"));
     saveAsAct->setStatusTip(tr("Save the stems, signatures and affixes in a new folder"));
 
     // Exit
     const QIcon exitIcon = QIcon::fromTheme("application-exit");
     exitAct = new QAction(exitIcon, tr("E&xit"), this);
     connect(exitAct, &QAction::triggered, this, &QWidget::close);
-    exitAct->setShortcuts(QKeySequence::Quit);
+    exitAct->setShortcut(QKeySequence("Ctrl+Q"));
     exitAct->setStatusTip(tr("Exit the application"));
 
     /* --- EDIT --- */

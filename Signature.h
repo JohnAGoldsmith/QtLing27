@@ -82,7 +82,7 @@ public:
     void                        remove_suffix(suffix_t);
     void                        remove_prefix(prefix_t);
     void                        sort_stems();
-    void                        sort_stems_by_count();
+    QList<CStem*>               get_stems_by_edge_letter();
 
     void                        set_json_id(const int id) {m_json_id = id;}
     int                         get_json_id() const {return m_json_id;}
