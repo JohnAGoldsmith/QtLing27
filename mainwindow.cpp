@@ -578,8 +578,17 @@ void MainWindow::do_crab1_prefixes()
     do_crab1();
 
 }
+// While an analysis runs, the progress bar lets the window redraw itself. The tables and the graph
+// must not be redrawn then, because the signatures they show are being replaced.
+class PauseRedrawing
+{   QWidget* m_widget;
+public:
+    PauseRedrawing(QWidget* widget): m_widget(widget) { m_widget->setUpdatesEnabled(false); }
+    ~PauseRedrawing()                                 { m_widget->setUpdatesEnabled(true); }
+};
 void MainWindow::do_crab1()
-{   statusBar()->showMessage("Crab, phase 1.");
+{   PauseRedrawing pause(centralWidget());
+    statusBar()->showMessage("Crab, phase 1.");
     CLexicon* lexicon = get_lexicon();
     lexicon->Crab_1();
     m_saved_folder.clear();
@@ -604,7 +613,8 @@ void MainWindow::do_crab1()
 }
 
 void MainWindow::do_crab2_fast()
-{   statusBar()->showMessage("Crab 2: Good sigs inside bad (fast).");
+{   PauseRedrawing pause(centralWidget());
+    statusBar()->showMessage("Crab 2: Good sigs inside bad (fast).");
     CLexicon* lexicon = get_lexicon();
     lexicon->Crab_2_fast();
     m_saved_folder.clear();
@@ -622,7 +632,8 @@ void MainWindow::do_crab2_fast()
     emit lexicon_ready();
 }
 void MainWindow::do_crab2_slow()
-{   statusBar()->showMessage("Crab 2a: Good sigs inside bad (slow).");
+{   PauseRedrawing pause(centralWidget());
+    statusBar()->showMessage("Crab 2a: Good sigs inside bad (slow).");
     CLexicon* lexicon = get_lexicon();
     lexicon->Crab_2_slow();
     m_saved_folder.clear();
@@ -641,7 +652,8 @@ void MainWindow::do_crab2_slow()
     emit lexicon_ready();
 }
 void MainWindow::do_crab3()
-{   statusBar()->showMessage("Crab Nebula, phase 3: repair low entropy signatures.");
+{   PauseRedrawing pause(centralWidget());
+    statusBar()->showMessage("Crab Nebula, phase 3: repair low entropy signatures.");
     CLexicon* lexicon = get_lexicon();
     lexicon->Crab_3();
     m_saved_folder.clear();
@@ -655,10 +667,10 @@ void MainWindow::do_crab3()
     get_lexicon()->get_suffix_flag()?
         display_suffix_signatures(get_lexicon()):
         display_prefix_signatures(get_lexicon());
-    statusBar()->showMessage("Crab 3: repair low entropy signatures completed.");
 }
 void MainWindow::do_crab4()
-{   statusBar()->showMessage("Crab 4: split complex morphemes.");
+{   PauseRedrawing pause(centralWidget());
+    statusBar()->showMessage("Crab 4: split complex morphemes.");
     CLexicon* lexicon = get_lexicon();
     lexicon->Crab_4();
     m_saved_folder.clear();
@@ -675,7 +687,7 @@ void MainWindow::do_crab4()
 
     statusBar()->showMessage("Crab 4: split complex morphemes completed.");
 }
-void MainWindow::do_crab5(){
+void MainWindow::do_crab5(){   PauseRedrawing pause(centralWidget());
     statusBar()->showMessage("Crab 5: simple compounds...");
         CLexicon* lexicon = get_lexicon();
         lexicon->Crab_5();
@@ -690,7 +702,7 @@ void MainWindow::do_crab5(){
         get_lexicon()->get_prefix_signatures()->sort_signatures_by_subsets();
 }
 
-void MainWindow::do_crab_compounds(){
+void MainWindow::do_crab_compounds(){   PauseRedrawing pause(centralWidget());
     statusBar()->showMessage("Crab compounds: simple compounds...");
         CLexicon* lexicon = get_lexicon();
         lexicon->Crab_compounds();
