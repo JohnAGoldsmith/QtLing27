@@ -55,13 +55,6 @@ QString combine_stem_and_prefix_with_gap(QString stem, QString prefix){
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 //linguistic methods
-/**
- * @brief CLexicon::Crab_1
- * The division of the Crab algorithm into two parts (as I have done here) is only temporary.
- * I have done it so that I can do code development more quickly; sometimes I only need to
- * get part of the algorithm going to test what I am doing.
-b */
-
 // Keeps a record, for info.txt, of how the present signatures were made.
 void CLexicon::record_step(const QString& step, const QStringList& parameter_keys)
 {
@@ -69,6 +62,12 @@ void CLexicon::record_step(const QString& step, const QStringList& parameter_key
     steps << (parameter_keys.isEmpty() ? step : step + ": " + describe_parameters(parameter_keys));
 }
 
+/**
+ * @brief CLexicon::Crab_1
+ * The division of the Crab algorithm into two parts (as I have done here) is only temporary.
+ * I have done it so that I can do code development more quickly; sometimes I only need to
+ * get part of the algorithm going to test what I am doing.
+b */
 void CLexicon::Crab_1()
 {
     M_MINIMUM_STEM_LENGTH  = parameter_value("minimum_stem_length");
@@ -119,11 +118,12 @@ QString commonprefix (QString string1, QString string2)
 // ==================== step 1    ======================================================  //
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 /*!
- * This is the first of the three initial parts of finding signatures.
+ * This is the first of the four initial parts of finding signatures.
  * This makes a cut at every point in a word where the successor frequency
  * is greater than 1.
  * It is divided into two parts;  the first finds protostems, by detecting
- * successfor frequency greater than 1; the second breaks a word after a protostem.
+ * successfor frequency greater than 1; the second records, for each protostem,
+ * the interval of words in the sorted list that begin with it (or end with it, in the prefix case).
  */
 //helper functions:
 void CLexicon::step1b_make_protostem_objects_suffix_case(const QStringList* Words){
@@ -212,7 +212,7 @@ void CLexicon::step1_from_words_to_protostems()
 // ==================== step 2    ======================================================  //
 
 /*!
- * This is the second of the three initial parts of finding signatures.
+ * This is the second of the four initial parts of finding signatures.
  * This creates "parses", which are a class of stem/affix/suffix-flag triples, which are put in a long list of "Parses":
  */
 //helper functions:
