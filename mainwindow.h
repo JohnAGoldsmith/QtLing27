@@ -169,6 +169,7 @@ class MainWindow : public QMainWindow
     QString                                 m_analyses_folder;  // every saved analysis is a folder inside this one
     QString                                 m_saved_folder;     // where the current analysis is saved; empty if it has changed since
     QStringList                             m_input_files;      // every file read so far; their words are pooled
+    QStringList                             m_input_rules;      // for each of those files, the preprocessing rules it was read with
     QString                                 m_name_of_previous_data_file;
     QString                                 m_name_of_project_file;
     QProgressBar *                          m_ProgressBar;
@@ -315,6 +316,7 @@ public:
     void ask_for_filename();
     void notify_if_adding_to_lexicon(const QString& file_name);
     void ask_for_project_file();
+    void input_words(const QMap<QString, int>& word_counts);
     void read_dx1_file(QTextStream&);
     void read_text_file(QTextStream&);
     void read_previous_data_file();

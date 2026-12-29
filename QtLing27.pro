@@ -63,6 +63,7 @@ HEADERS += allosignatures.h \
            Typedefs.h \
            ui_mainwindow.h \
            Word.h \
+           word_rules.h \
            WordCollection.h \
            wordmodel.h
 SOURCES += allosignatures.cpp \
@@ -130,6 +131,7 @@ SOURCES += allosignatures.cpp \
            table_views_lower.cpp \
            table_views_upper.cpp \
            Word.cpp \
+           word_rules.cpp \
            WordCollection.cpp \
            tableview.cpp \
            wordmodel.cpp

@@ -50,6 +50,7 @@
 #include "preferences_dialog.h"
 #include "evaluation.h"
 #include "string_group.h"
+#include "word_rules.h"
 
 class LxaStandardItemModel;
 
@@ -878,6 +879,21 @@ void MainWindow::read_previous_data_file(){
 }
 // __input
 
+// Applies the preprocessing rules to the words of a file, and adds them to the lexicon.
+void MainWindow::input_words(const QMap<QString, int>& word_counts)
+{
+    const WordRules rules = stored_word_rules();
+    m_input_rules.append(rules.describe());
+    if (rules.is_active()) {
+        statusBar()->showMessage(tr("Preprocessing: %1").arg(rules.describe()), 10000);
+    }
+    get_lexicon()->input_words(rules.apply(word_counts));
+    m_saved_folder.clear();
+    if (m_word_model){delete m_word_model;}
+    m_word_model = new wordmodel(get_lexicon()->get_word_collection());
+    m_word_model_proxy_1 ->setSourceModel(m_word_model);
+    m_word_model_proxy_2 ->setSourceModel(m_word_model);
+}
 void MainWindow::read_dx1_file (QTextStream & in_stream){
     QMap<QString, int> word_counts;
     while (!in_stream.atEnd()){
@@ -895,12 +911,7 @@ void MainWindow::read_dx1_file (QTextStream & in_stream){
             word_counts[word] = 1;
         }
     }
-    get_lexicon()->input_words(word_counts);
-    m_saved_folder.clear();
-    if (m_word_model){delete m_word_model;}
-    m_word_model = new wordmodel(get_lexicon()->get_word_collection());
-    m_word_model_proxy_1 ->setSourceModel(m_word_model);
-    m_word_model_proxy_2 ->setSourceModel(m_word_model);
+    input_words(word_counts);
 }
 void MainWindow::read_text_file (QTextStream & in_stream){
     QMap<QString, int> word_counts;
@@ -914,12 +925,7 @@ void MainWindow::read_text_file (QTextStream & in_stream){
             }
         }
     }
-    get_lexicon()->input_words(word_counts);
-    m_saved_folder.clear();
-    if (m_word_model){delete m_word_model;}
-    m_word_model = new wordmodel(get_lexicon()->get_word_collection());
-    m_word_model_proxy_1 ->setSourceModel(m_word_model);
-    m_word_model_proxy_2 ->setSourceModel(m_word_model);
+    input_words(word_counts);
 }
 
 

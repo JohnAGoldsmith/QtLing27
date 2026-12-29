@@ -122,11 +122,13 @@ bool MainWindow::write_analysis(const QString& folder_name, QString& error)
 
     QString info = tr("Analysis saved by QtLing27 on %1\n\nInput:\n")
                        .arg(QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm"));
-    for (const QString& input_file : std::as_const(m_input_files)) {
+    for (int n = 0; n < m_input_files.size(); n++) {
+        const QString& input_file = m_input_files.at(n);
         const QFileInfo file_info(input_file);
         info += tr("  file: %1\n").arg(QDir::toNativeSeparators(input_file));
         info += file_info.exists() ? tr("  file length: %1 bytes\n").arg(file_info.size())
                                    : tr("  file length: unknown (the file is no longer there)\n");
+        info += tr("  preprocessing: %1\n").arg(m_input_rules.value(n));
     }
     if (m_input_files.isEmpty()) info += tr("  file: unknown\n");
     info += tr("  distinct words: %1\n  total words, counting repetitions: %2\n")
