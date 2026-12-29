@@ -198,6 +198,7 @@ MainWindow::MainWindow()
     createActions(); // render the main menu
     createStatusBar();
     readSettings();
+    apply_text_size();
 
     //resize(QDesktopWidget().availableGeometry(this).size() * 0.9);
     resize(QSize(1000,1000));
@@ -880,9 +881,8 @@ void MainWindow::read_previous_data_file(){
 // __input
 
 // Applies the preprocessing rules to the words of a file, and adds them to the lexicon.
-void MainWindow::input_words(const QMap<QString, int>& word_counts)
+void MainWindow::input_words(const QMap<QString, int>& word_counts, const WordRules& rules)
 {
-    const WordRules rules = stored_word_rules();
     m_input_rules.append(rules.describe());
     if (rules.is_active()) {
         statusBar()->showMessage(tr("Preprocessing: %1").arg(rules.describe()), 10000);
@@ -912,12 +912,21 @@ void MainWindow::read_dx1_file (QTextStream & in_stream){
             word_counts[word] = 1;
         }
     }
-    input_words(word_counts);
+    WordRules rules = stored_word_rules();
+    rules.line_final_dash = DashRule::Keep;     // each line is a separate word
+    input_words(word_counts, rules);
 }
 void MainWindow::read_text_file (QTextStream & in_stream){
+    const WordRules rules = stored_word_rules();
     QMap<QString, int> word_counts;
+    QString first_half;         // a word divided at the end of the line before, with its dash
     while (!in_stream.atEnd()){
         QStringList items = in_stream.readLine().simplified().split(" ");
+        if (!first_half.isEmpty() && !items[0].isEmpty()) {
+            items[0] = rules.join_divided_word(first_half, items[0]);
+            first_half.clear();
+        }
+        if (rules.divides_word(items.last()) && !in_stream.atEnd()) { first_half = items.takeLast(); }
         foreach (QString word, items){
             if (word.isEmpty()) { continue; }   // a blank line
             if (word_counts.contains(word)){
@@ -927,7 +936,8 @@ void MainWindow::read_text_file (QTextStream & in_stream){
             }
         }
     }
-    input_words(word_counts);
+    if (!first_half.isEmpty()) { word_counts[first_half] += 1; }    // only blank lines came after it
+    input_words(word_counts, rules);
 }
 
 

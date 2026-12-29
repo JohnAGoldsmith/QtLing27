@@ -23,6 +23,7 @@
 
 
 QT_BEGIN_NAMESPACE
+struct WordRules;
 class QAction;
 class QDialogButtonBox;
 class QGroupBox;
@@ -210,6 +211,9 @@ class MainWindow : public QMainWindow
     QAction *                               openAct;
     QAction *                               saveAsAct;
     QAction *                               preferencesAct;
+    QAction *                               largerTextAct;
+    QAction *                               smallerTextAct;
+    QAction *                               normalTextAct;
     QAction *                               exitAct;
 
     QAction *                               cutAct;
@@ -258,6 +262,8 @@ public:
     void                                    display_signature_graph_edges(CLexicon* );
     void                                    display_hypotheses(CLexicon*);
     void                                    edit_preferences();
+    void                                    change_text_size(int change);   // see text_size.cpp
+    void                                    apply_text_size();
     QWidget*                                create_shortcuts_panel();   // see shortcuts_panel.cpp
     void                                    do_crab1();
     CLexicon*                               get_lexicon()                       { return m_my_lexicon;  }
@@ -316,7 +322,7 @@ public:
     void ask_for_filename();
     void notify_if_adding_to_lexicon(const QString& file_name);
     void ask_for_project_file();
-    void input_words(const QMap<QString, int>& word_counts);
+    void input_words(const QMap<QString, int>& word_counts, const WordRules& rules);
     void read_dx1_file(QTextStream&);
     void read_text_file(QTextStream&);
     void read_previous_data_file();

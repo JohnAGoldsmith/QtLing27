@@ -10,6 +10,7 @@
 // The rules that clean up the words of a file as it is read. The user chooses them in the Preferences
 // window (preferences_dialog.cpp), and they are kept from one session to the next. All are off by default.
 
+enum class DashRule { Keep, JoinWithoutDash, JoinWithDash };
 enum class DigitRule { Keep, RemoveDigits, RemoveWords };
 
 // Every match of a regular expression is replaced. In the replacement, \1, \2... stand for the parts
@@ -24,7 +25,9 @@ struct Replacement
 
 struct WordRules
 {
-    QList<Replacement> replacements;                // made in this order, before all the other rules
+    DashRule    line_final_dash = DashRule::Keep;   // for plain text only, where a word may be divided
+                                                    // between two lines; this comes before everything else
+    QList<Replacement> replacements;                // made in this order, before all the rules below
 
     bool        lower_case = false;
     DigitRule   digits = DigitRule::Keep;
@@ -36,6 +39,11 @@ struct WordRules
     QString     preceding_marks = QString::fromUtf8("\"'$([{<-*«“‘¿¡");
     QString     internal_marks  = ".,";
     QString     following_marks = QString::fromUtf8(".,?!;:\"')]}/>»”’…");
+
+    // Is this, the last word of a line, the first half of a divided word? A dash that stands alone,
+    // or a double dash, is punctuation.
+    bool        divides_word(const QString& last_word) const;
+    QString     join_divided_word(const QString& first_half, const QString& second_half) const;
 
     bool        is_active() const;                  // false if the rules change nothing
     QString     describe() const;                   // for example "make lower case; remove digits"

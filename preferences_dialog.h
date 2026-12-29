@@ -19,6 +19,7 @@ class PreferencesDialog : public QDialog
     Q_OBJECT
     QMap<QString, QDoubleSpinBox*> m_parameter_boxes;   // by the key of the parameter
 
+    QComboBox*  m_line_final_dash;
     QTableWidget* m_replacements;       // two columns: find, replace with
     QCheckBox*  m_lower_case;
     QComboBox*  m_digits;

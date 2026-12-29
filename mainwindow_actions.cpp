@@ -85,6 +85,23 @@ void MainWindow::createActions()
     findAct->setStatusTip(tr("Search for a string in the upper-right table"));
 
 
+    /* --- VIEW --- */
+    // Text size in the tables
+    largerTextAct = new QAction(tr("&Larger Text"), this);
+    connect(largerTextAct, &QAction::triggered, this, [this] { change_text_size(1); });
+    largerTextAct->setShortcuts({QKeySequence("Ctrl++"), QKeySequence("Ctrl+=")});  // with or without Shift
+    largerTextAct->setStatusTip(tr("Enlarge the text in the tables"));
+
+    smallerTextAct = new QAction(tr("&Smaller Text"), this);
+    connect(smallerTextAct, &QAction::triggered, this, [this] { change_text_size(-1); });
+    smallerTextAct->setShortcut(QKeySequence("Ctrl+-"));
+    smallerTextAct->setStatusTip(tr("Reduce the text in the tables"));
+
+    normalTextAct = new QAction(tr("&Normal Text Size"), this);
+    connect(normalTextAct, &QAction::triggered, this, [this] { change_text_size(0); });
+    normalTextAct->setShortcut(QKeySequence("Ctrl+0"));
+    normalTextAct->setStatusTip(tr("Return the text in the tables to its normal size"));
+
     /* --- HELP --- */
     // About
     aboutAct = new QAction(tr("&About"), this);

@@ -33,6 +33,11 @@ MainMenuBar::MainMenuBar(MainWindow *parent):
     editMenu->addAction(parent->findLeftAct);
     editMenu->addAction(parent->findRightAct);
 
+    viewMenu = addMenu(tr("&View"));
+    viewMenu->addAction(parent->largerTextAct);
+    viewMenu->addAction(parent->smallerTextAct);
+    viewMenu->addAction(parent->normalTextAct);
+
     helpMenu = addMenu(tr("&Help"));
     helpMenu->addAction(parent->aboutAct);
     helpMenu->addAction(parent->aboutQtAct);

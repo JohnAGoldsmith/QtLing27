@@ -35,6 +35,7 @@ PreferencesDialog::PreferencesDialog(QWidget* parent) : QDialog(parent)
     QVBoxLayout* layout = new QVBoxLayout(this);
     layout->addWidget(tabs);
     layout->addWidget(buttons);
+    resize(620, qMax(700, sizeHint().height()));
 }
 
 QWidget* PreferencesDialog::create_word_rules_tab()
@@ -46,6 +47,15 @@ QWidget* PreferencesDialog::create_word_rules_tab()
                                         "Words that become the same are merged, and their counts are added."));
     explanation->setWordWrap(true);
     layout->addWidget(explanation);
+
+    QGroupBox* lines = new QGroupBox(tr("Dash at the end of a line (plain text files only)"));
+    QVBoxLayout* lines_layout = new QVBoxLayout(lines);
+    m_line_final_dash = new QComboBox;
+    m_line_final_dash->addItem(tr("Leave the two parts separate"), int(DashRule::Keep));
+    m_line_final_dash->addItem(tr("Join the word, remove the dash"), int(DashRule::JoinWithoutDash));
+    m_line_final_dash->addItem(tr("Join the word, leave the dash"), int(DashRule::JoinWithDash));
+    lines_layout->addWidget(m_line_final_dash);
+    layout->addWidget(lines);
 
     layout->addWidget(create_replacements_box(), 1);
 
@@ -94,7 +104,7 @@ QWidget* PreferencesDialog::create_replacements_box()
     m_replacements->setHorizontalHeaderLabels({tr("Find"), tr("Replace with")});
     m_replacements->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     m_replacements->setSelectionMode(QAbstractItemView::SingleSelection);
-    m_replacements->setMinimumHeight(130);
+    m_replacements->setMinimumHeight(110);
     grid->addWidget(m_replacements, 1, 0);
 
     QVBoxLayout* buttons = new QVBoxLayout;
@@ -159,6 +169,7 @@ void PreferencesDialog::add_marks_row(QGridLayout* grid, const QString& text, QC
 
 void PreferencesDialog::show_word_rules(const WordRules& rules)
 {
+    m_line_final_dash->setCurrentIndex(m_line_final_dash->findData(int(rules.line_final_dash)));
     m_replacements->setRowCount(0);
     for (const Replacement& replacement : rules.replacements) {
         add_replacement(replacement.find, replacement.replace_with);
@@ -223,6 +234,7 @@ void PreferencesDialog::reset_parameters()
 void PreferencesDialog::accept()
 {
     WordRules rules;
+    rules.line_final_dash = DashRule(m_line_final_dash->currentData().toInt());
     for (int row = 0; row < m_replacements->rowCount(); row++) {
         const Replacement replacement{m_replacements->item(row, 0)->text(), m_replacements->item(row, 1)->text()};
         if (replacement.find.isEmpty()) { continue; }

@@ -11,9 +11,20 @@ QRegularExpression Replacement::expression() const
     return QRegularExpression(find, QRegularExpression::UseUnicodePropertiesOption);
 }
 
+bool WordRules::divides_word(const QString& last_word) const
+{
+    return line_final_dash != DashRule::Keep
+        && last_word.size() > 1 && last_word.endsWith('-') && !last_word.endsWith("--");
+}
+
+QString WordRules::join_divided_word(const QString& first_half, const QString& second_half) const
+{
+    return (line_final_dash == DashRule::JoinWithoutDash ? first_half.chopped(1) : first_half) + second_half;
+}
+
 bool WordRules::is_active() const
 {
-    return !replacements.isEmpty() || lower_case || digits != DigitRule::Keep
+    return line_final_dash != DashRule::Keep || !replacements.isEmpty() || lower_case || digits != DigitRule::Keep
         || (remove_preceding && !preceding_marks.isEmpty())
         || (remove_internal && !internal_marks.isEmpty())
         || (remove_following && !following_marks.isEmpty());
@@ -23,6 +34,8 @@ QString WordRules::describe() const
 {
     if (!is_active()) { return QObject::tr("none"); }
     QStringList rules;
+    if (line_final_dash == DashRule::JoinWithoutDash)   { rules << QObject::tr("join words divided at the end of a line, without the dash"); }
+    if (line_final_dash == DashRule::JoinWithDash)      { rules << QObject::tr("join words divided at the end of a line, with the dash"); }
     for (const Replacement& replacement : replacements) {
         rules << QObject::tr("replace \"%1\" with \"%2\"").arg(replacement.find, replacement.replace_with);
     }
@@ -99,6 +112,9 @@ WordRules stored_word_rules()
 {
     QSettings settings(QCoreApplication::organizationName(), QCoreApplication::applicationName());
     WordRules rules;    // begins with the defaults
+    const QString dash = settings.value("word_rules/line_final_dash").toString();
+    if (dash == "join_without_dash")    { rules.line_final_dash = DashRule::JoinWithoutDash; }
+    if (dash == "join_with_dash")       { rules.line_final_dash = DashRule::JoinWithDash; }
     const int count = settings.beginReadArray("word_rules/replacements");
     for (int n = 0; n < count; n++) {
         settings.setArrayIndex(n);
@@ -122,6 +138,8 @@ WordRules stored_word_rules()
 void store_word_rules(const WordRules& rules)
 {
     QSettings settings(QCoreApplication::organizationName(), QCoreApplication::applicationName());
+    settings.setValue("word_rules/line_final_dash", rules.line_final_dash == DashRule::JoinWithoutDash ? "join_without_dash"
+                                                  : rules.line_final_dash == DashRule::JoinWithDash    ? "join_with_dash" : "keep");
     settings.remove("word_rules/replacements");
     settings.beginWriteArray("word_rules/replacements", rules.replacements.size());
     for (int n = 0; n < rules.replacements.size(); n++) {

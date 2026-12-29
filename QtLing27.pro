@@ -131,6 +131,7 @@ SOURCES += allosignatures.cpp \
            table_views_lower.cpp \
            table_views_upper.cpp \
            Word.cpp \
+           text_size.cpp \
            word_rules.cpp \
            WordCollection.cpp \
            tableview.cpp \

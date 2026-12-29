@@ -22,6 +22,7 @@ class MainMenuBar : public QMenuBar
     MainWindow      *m_parent_window;
     QMenu           *fileMenu;
     QMenu           *editMenu;
+    QMenu           *viewMenu;
     QMenu           *helpMenu;
     QMenu           *evalMenu;
 
