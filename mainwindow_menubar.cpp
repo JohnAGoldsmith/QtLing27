@@ -18,6 +18,9 @@ MainMenuBar::MainMenuBar(MainWindow *parent):
     fileMenu->addAction(parent->openAct);
     fileMenu->addSeparator();
     fileMenu->addAction(parent->saveAsAct);
+    fileMenu->addSeparator();
+    fileMenu->addAction(parent->preferencesAct);
+    fileMenu->addSeparator();
     fileMenu->addAction(parent->exitAct);
 
     editMenu = addMenu(tr("&Edit"));

@@ -47,6 +47,7 @@
 #include "lxamodels.h"
 #include "mainwindow_find.h"
 #include "mainwindow_menubar.h"
+#include "preferences_dialog.h"
 #include "evaluation.h"
 #include "string_group.h"
 
@@ -546,6 +547,11 @@ void MainWindow::keyPressEvent(QKeyEvent* ke)
         break;
     }
     }
+}
+void MainWindow::edit_preferences()
+{
+    PreferencesDialog dialog(this);
+    dialog.exec();
 }
 // The MDL reports go into the folder of the analysis they describe. If the current
 // analysis has not been saved since it last changed, it is saved first.

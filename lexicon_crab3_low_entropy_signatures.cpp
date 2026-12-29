@@ -1,5 +1,6 @@
 #include <QApplication>
 #include "Lexicon.h"
+#include "parameters.h"
 #include "WordCollection.h"
 
 /**
@@ -25,10 +26,10 @@ void CLexicon::Crab_3()
  * the letters are those that begin the stems.)
  *
  * 1. A lenient test: only signatures whose entropy of stem-final letters is at most
- *    ENTROPY_TO_ENTER go on to the real test.
+ *    entropy_to_enter (1.5, unless the user changes it) go on to the real test.
  *
  * 2. The real test is a local computation of the change in description length, in letters.
- *    For n = 1, 2, 3 take the most frequent n-gram that ends the stems, and let A be the number
+ *    For n = 1, 2, 3 (or up to longest_ngram) take the most frequent n-gram that ends the stems, and let A be the number
  *    of stems that end with it. Shift the n-gram from those stems to the affixes.
  *      Saved: (A-1) * n. The n-gram was written A times, and is now written once.
  *      Paid:  the other stems leave the signature, and their words have no parse, so that each
@@ -45,16 +46,15 @@ struct Shift {
     QList<QString> dropped_stems;
 };
 
-Shift find_best_shift(CSignature* pSig, bool suffix_flag, int minimum_stem_length)
+Shift find_best_shift(CSignature* pSig, bool suffix_flag, int minimum_stem_length, int longest_ngram)
 {
-    const int LONGEST_NGRAM = 3;
     const QStringList affixes = pSig->get_affix_string_list();
     int letters_in_affixes = 0;
     for (const QString& affix : affixes) {
         if (affix != "NULL") { letters_in_affixes += affix.length(); }
     }
     Shift best;
-    for (int n = 1; n <= LONGEST_NGRAM; n++) {
+    for (int n = 1; n <= longest_ngram; n++) {
         QMap<QString, QStringList> stems_with_ngram;
         for (CStem* pStem : std::as_const(*pSig->get_stems())) {
             const QString stem = pStem->get_key();
@@ -86,7 +86,9 @@ Shift find_best_shift(CSignature* pSig, bool suffix_flag, int minimum_stem_lengt
 
 void CLexicon::repair_low_entropy_signatures()
 {
-    const double ENTROPY_TO_ENTER = 1.5;
+    record_step("Repair low-entropy signatures (Ctrl+4)", {"entropy_to_enter", "longest_shift"});
+    const double entropy_to_enter = parameter_value("entropy_to_enter");
+    const int    longest_ngram    = parameter_value("longest_shift");
 
     CSignatureCollection * signatures = get_active_signature_collection();
     initialize_progress(signatures->get_count());
@@ -98,9 +100,9 @@ void CLexicon::repair_low_entropy_signatures()
         if (++progress_count % 1000 == 0){ mark_progress(progress_count);}
         const QString sig_string = pSig->get_key();
         // an affix such as "ment:1" points to a piece made by Crab_4, and must keep its name
-        if (sig_string.contains(':') || pSig->get_stem_entropy() > ENTROPY_TO_ENTER ){ continue; }
+        if (sig_string.contains(':') || pSig->get_stem_entropy() > entropy_to_enter ){ continue; }
         tested_count++;
-        const Shift shift = find_best_shift(pSig, m_suffix_flag, M_MINIMUM_STEM_LENGTH);
+        const Shift shift = find_best_shift(pSig, m_suffix_flag, M_MINIMUM_STEM_LENGTH, longest_ngram);
         if (shift.saved <= 0){ continue; }
         shifted_count++;
 

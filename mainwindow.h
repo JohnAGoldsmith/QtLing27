@@ -208,6 +208,7 @@ class MainWindow : public QMainWindow
     MainMenuBar *                           m_main_menu_bar;
     QAction *                               openAct;
     QAction *                               saveAsAct;
+    QAction *                               preferencesAct;
     QAction *                               exitAct;
 
     QAction *                               cutAct;
@@ -255,6 +256,7 @@ public:
     void                                    display_epositive_prefix_signatures(CLexicon*);
     void                                    display_signature_graph_edges(CLexicon* );
     void                                    display_hypotheses(CLexicon*);
+    void                                    edit_preferences();
     QWidget*                                create_shortcuts_panel();   // see shortcuts_panel.cpp
     void                                    do_crab1();
     CLexicon*                               get_lexicon()                       { return m_my_lexicon;  }

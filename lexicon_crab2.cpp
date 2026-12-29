@@ -11,6 +11,7 @@
 #include <QChar>
 #include <QMessageBox>
 #include "Lexicon.h"
+#include "parameters.h"
 
 #include "SignatureCollection.h"
 #include "StemCollection.h"
@@ -287,6 +288,8 @@ void   CLexicon::find_good_signatures_inside_bad_slow()  // step 2
     if (! test_if_analysis_has_been_done()){
         return;
     }
+    record_step("Good signatures inside bad, slow (Ctrl+2)", {"minimum_robustness", "minimum_stem_count_after"});
+    const int ROBUSTNESS_THRESHOLD = parameter_value("minimum_robustness");
     replace_parse_pairs_from_current_signature_structure();
     generate_virtual_signatures();
     CStemCollection * these_protostems;
@@ -329,7 +332,6 @@ void   CLexicon::find_good_signatures_inside_bad_slow()  // step 2
         }
         // go thru signatures, find the highest robustness sig in WorkingSig, and then successively larger sigs, always containing the previous best one found.
         int i;
-        int ROBUSTNESS_THRESHOLD = 5;
         best_intersection_count = 0;
         pBestSig = NULL;
         if (get_suffix_flag()){
@@ -400,8 +402,8 @@ void   CLexicon::find_good_signatures_inside_bad_slow()  // step 2
     
     step3_from_parses_to_stem2sig_maps("Good sigs inside bad");
 
-    // We have to drop the condition now -- and in the future -- that all signatures have at least 2 stems...
-    change_minimum_stem_count(1);
+    // From now on a signature may have fewer stems than Crab_1 required (just 1, unless the user chooses otherwise).
+    change_minimum_stem_count(parameter_value("minimum_stem_count_after"));
 
     step4_create_signatures("Good sigs inside bad");
     replace_parse_pairs_from_current_signature_structure();
@@ -422,11 +424,12 @@ void   CLexicon::find_good_signatures_inside_bad_fast()  // step 2
     QStringList                 working_suffix_string_list;
     CSuffix*                    pSuffix;
     CPrefix*                    pPrefix;
-    int                         MINIMUM_STEM_LENGTH = 5;
     qApp->processEvents();
     if (! test_if_analysis_has_been_done()){
         return;
     }
+    record_step("Good signatures inside bad, fast (Ctrl+3)", {"minimum_stem_length_fast", "minimum_stem_count_after"});
+    const int MINIMUM_STEM_LENGTH = parameter_value("minimum_stem_length_fast");
     replace_parse_pairs_from_current_signature_structure();
     CStemCollection * these_protostems;
     if (m_suffix_flag) {
@@ -487,8 +490,8 @@ void   CLexicon::find_good_signatures_inside_bad_fast()  // step 2
 
     step3_from_parses_to_stem2sig_maps("Good sigs inside bad");
 
-    // We have to drop the condition now -- and in the future -- that all signatures have at least 2 stems...
-    change_minimum_stem_count(1);
+    // From now on a signature may have fewer stems than Crab_1 required (just 1, unless the user chooses otherwise).
+    change_minimum_stem_count(parameter_value("minimum_stem_count_after"));
 
     step4_create_signatures("Good sigs inside bad");
     replace_parse_pairs_from_current_signature_structure();

@@ -4,6 +4,7 @@
 #include <QMapIterator>
 #include "mainwindow.h"
 #include "Lexicon.h"
+#include "parameters.h"
 #include "Stem.h"
 #include "StemCollection.h"
 #include "WordCollection.h"
@@ -12,6 +13,7 @@
 CLexicon* CLexicon::build_sublexicon(MainWindow* my_window)
 {
     CSignature* pSig;
+    m_entropy_threshold_for_stems = parameter_value("sublexicon_entropy");
 
     CLexicon*  sublexicon = new CLexicon(m_main_window,this, get_suffix_flag());
     my_window->set_lexicon(sublexicon);

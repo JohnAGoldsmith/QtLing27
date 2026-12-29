@@ -34,6 +34,12 @@ void MainWindow::createActions()
     saveAsAct->setShortcut(QKeySequence("Ctrl+Shift+S"));
     saveAsAct->setStatusTip(tr("Save the stems, signatures and affixes in a new folder"));
 
+    // Preferences
+    preferencesAct = new QAction(tr("&Preferences..."), this);
+    connect(preferencesAct, &QAction::triggered, this, &MainWindow::edit_preferences);
+    preferencesAct->setShortcut(QKeySequence("Ctrl+Shift+P"));
+    preferencesAct->setStatusTip(tr("Change the numbers that govern the analysis"));
+
     // Exit
     const QIcon exitIcon = QIcon::fromTheme("application-exit");
     exitAct = new QAction(exitIcon, tr("E&xit"), this);

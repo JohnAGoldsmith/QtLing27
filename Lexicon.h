@@ -121,10 +121,13 @@ class CLexicon
 
 {
 protected:
-    const int                       M_MINIMUM_STEM_LENGTH;
+    // Set from the user's parameters when the step that uses them begins: see parameters.cpp
+    int                             M_MINIMUM_STEM_LENGTH;
     int                             M_MINIMUM_STEM_COUNT;
-    const int                       M_MAXIMUM_AFFIX_LENGTH;
-    const int                       M_MINIMUM_HYPOTHESIS_WORD_COUNT;
+    int                             M_MAXIMUM_AFFIX_LENGTH;
+    int                             M_MINIMUM_HYPOTHESIS_WORD_COUNT;
+    QStringList                     m_suffix_steps;     // the steps that made the present suffix signatures,
+    QStringList                     m_prefix_steps;     // or prefix signatures, with their parameters
                                                          // this is part of an experiment.
     QMap<QString,eComponentType>    m_category_types;    // part of the experiment. It serves
                                                         // as the principal way in which the Lexicon communicates
@@ -230,6 +233,8 @@ public:
     void                                        change_minimum_stem_count(int count) {M_MINIMUM_STEM_COUNT = count;}
     //double                                      compute_MDL_1(); // for MDL project with Marina E.
     bool                                        compute_MDL(const QString& folder_name, QString& error); // for MDL project with Marina E.
+    void                                        record_step(const QString& step, const QStringList& parameter_keys);
+    QStringList                                 get_steps(bool suffix_flag) { return suffix_flag ? m_suffix_steps : m_prefix_steps; }
     CSignature *                                find_signature_of_stem(QString stem, bool suffix_flag);
     CSignatureCollection*                       get_active_signature_collection();
     CStemCollection*                            get_active_stem_collection();

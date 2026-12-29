@@ -17,6 +17,7 @@ QWidget* MainWindow::create_shortcuts_panel()
             {"Ctrl+O",       tr("Open a file")},
             {"Ctrl+D",       tr("Open the last file again")},
             {"Ctrl+Shift+S", tr("Save the analysis")},
+            {"Ctrl+Shift+P", tr("Preferences")},
             {"Ctrl+Q",       tr("Quit")},
             {"", tr("Display")},
             {"Ctrl+,",       tr("Show suffix signatures")},

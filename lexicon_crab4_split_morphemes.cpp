@@ -1,4 +1,5 @@
 #include "Lexicon.h"
+#include "parameters.h"
 
 
 
@@ -9,6 +10,8 @@
  */
 void CLexicon::Crab_4()
 {   m_StatusBar->showMessage("Crab 4: split complex morphemes...");
+    record_step("Split complex morphemes (Ctrl+5)", {"minimum_words_to_split"});
+    M_MINIMUM_HYPOTHESIS_WORD_COUNT = parameter_value("minimum_words_to_split");
 
     replace_parse_pairs_from_current_signature_structure();
 

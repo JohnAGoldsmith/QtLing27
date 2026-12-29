@@ -41,7 +41,7 @@ bool write_new_file(const QString& path, const QString& contents, QString& error
 // Writes the signatures, stems and affixes for one side of the word (suffixes or prefixes).
 bool write_one_side(const QDir& folder, const QString& side, const QString& affix_file,
                     CSignatureCollection* signature_collection, CStemCollection* stem_collection,
-                    QString& summary, QString& error)
+                    const QStringList& steps, QString& summary, QString& error)
 {
     // Sort a copy, so that saving does not disturb the order of what is on screen.
     QList<CSignature*> signature_list = signature_collection->get_map()->values();
@@ -98,6 +98,9 @@ bool write_one_side(const QDir& folder, const QString& side, const QString& affi
                            "  signatures: %2\n  stems: %3\n  %1: %4\n")
                    .arg(affix_file).arg(signature_list.size()).arg(stem_names.size()).arg(affixes.size());
 
+    summary += QObject::tr("  steps:\n");
+    for (const QString& step : steps) { summary += "    " + step + "\n"; }
+
     return write_new_file(folder.filePath(side + "_signatures.txt"), signature_text, error)
         && write_new_file(folder.filePath(side + "_stems.txt"), stem_text, error)
         && write_new_file(folder.filePath(affix_file + ".txt"), affix_text, error);
@@ -131,10 +134,10 @@ bool MainWindow::write_analysis(const QString& folder_name, QString& error)
 
     if (lexicon->get_suffix_signatures()->get_count() > 0
             && !write_one_side(folder, "suffix", "suffixes", lexicon->get_suffix_signatures(),
-                               lexicon->get_suffixal_stems(), info, error)) return false;
+                               lexicon->get_suffixal_stems(), lexicon->get_steps(true), info, error)) return false;
     if (lexicon->get_prefix_signatures()->get_count() > 0
             && !write_one_side(folder, "prefix", "prefixes", lexicon->get_prefix_signatures(),
-                               lexicon->get_prefixal_stems(), info, error)) return false;
+                               lexicon->get_prefixal_stems(), lexicon->get_steps(false), info, error)) return false;
 
     return write_new_file(folder.filePath("info.txt"), info, error);
 }

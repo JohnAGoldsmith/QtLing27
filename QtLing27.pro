@@ -41,7 +41,9 @@ HEADERS += allosignatures.h \
            mainwindow_menubar.h \
            mdl.h \
            morphemeparse.h \
+           parameters.h \
            parsemodel.h \
+           preferences_dialog.h \
            parsings.h \
            Signature.h \
            SignatureCollection.h \
@@ -102,7 +104,9 @@ SOURCES += allosignatures.cpp \
            morphemeparse.cpp \
            not_currently_used.cpp \
            output.cpp \
+           parameters.cpp \
            parsemodel.cpp \
+           preferences_dialog.cpp \
            parsings.cpp \
            save_analysis.cpp \
            shortcuts_panel.cpp \

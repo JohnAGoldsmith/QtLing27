@@ -33,6 +33,7 @@
 #include "mdl.h"
 #include "mainwindow.h"
 #include "latex.h"
+#include "parameters.h"
 
 void SortQStringListFromRight(QStringList& ThisStringList);
 //bool reverse_string_compare(QString,QString);
@@ -61,9 +62,21 @@ QString combine_stem_and_prefix_with_gap(QString stem, QString prefix){
  * get part of the algorithm going to test what I am doing.
 b */
 
+// Keeps a record, for info.txt, of how the present signatures were made.
+void CLexicon::record_step(const QString& step, const QStringList& parameter_keys)
+{
+    QStringList& steps = m_suffix_flag ? m_suffix_steps : m_prefix_steps;
+    steps << (parameter_keys.isEmpty() ? step : step + ": " + describe_parameters(parameter_keys));
+}
+
 void CLexicon::Crab_1()
 {
-
+    M_MINIMUM_STEM_LENGTH  = parameter_value("minimum_stem_length");
+    M_MAXIMUM_AFFIX_LENGTH = parameter_value("maximum_affix_length");
+    M_MINIMUM_STEM_COUNT   = parameter_value("minimum_stem_count");
+    (m_suffix_flag ? m_suffix_steps : m_prefix_steps).clear();      // the analysis begins again
+    record_step(m_suffix_flag ? "Find suffixes (Ctrl+S)" : "Find prefixes (Ctrl+P)",
+                {"minimum_stem_length", "maximum_affix_length", "minimum_stem_count"});
 
     step1_from_words_to_protostems();
     step2_from_protostems_to_parses();
