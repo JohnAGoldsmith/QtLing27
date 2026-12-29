@@ -255,6 +255,7 @@ public:
     void                                    display_suffix_signatures(CLexicon*);
     void                                    display_prefix_signatures(CLexicon*);
     void                                    display_compounds();
+    void                                    stop_showing_parses();
     void                                    display_suffixal_protostems(CLexicon*);
     void                                    display_prefixal_protostem(CLexicon*);
     void                                    display_suffixal_sigpairs(CLexicon*);

@@ -47,6 +47,7 @@
 #include "lxamodels.h"
 #include "mainwindow_find.h"
 #include "mainwindow_menubar.h"
+#include "parsemodel.h"
 #include "preferences_dialog.h"
 #include "evaluation.h"
 #include "string_group.h"
@@ -627,8 +628,17 @@ public:
     PauseRedrawing(QWidget* widget): m_widget(widget) { m_widget->setUpdatesEnabled(false); }
     ~PauseRedrawing()                                 { m_widget->setUpdatesEnabled(true); }
 };
+// Every step that changes the parses begins by deleting the old ones, so they must not be on the screen.
+void MainWindow::stop_showing_parses()
+{
+    if (!m_parse_model) { return; }
+    if (m_tableView_upper_1->model() == m_parse_model) { m_tableView_upper_1->setModel(nullptr); }
+    delete m_parse_model;
+    m_parse_model = nullptr;
+}
 void MainWindow::do_crab1()
 {   PauseRedrawing pause(centralWidget());
+    stop_showing_parses();
     statusBar()->showMessage("Crab, phase 1.");
     CLexicon* lexicon = get_lexicon();
     lexicon->Crab_1();
@@ -655,6 +665,7 @@ void MainWindow::do_crab1()
 
 void MainWindow::do_crab2_fast()
 {   PauseRedrawing pause(centralWidget());
+    stop_showing_parses();
     statusBar()->showMessage("Crab 2: Good sigs inside bad (fast).");
     CLexicon* lexicon = get_lexicon();
     lexicon->Crab_2_fast();
@@ -674,6 +685,7 @@ void MainWindow::do_crab2_fast()
 }
 void MainWindow::do_crab2_slow()
 {   PauseRedrawing pause(centralWidget());
+    stop_showing_parses();
     statusBar()->showMessage("Crab 2a: Good sigs inside bad (slow).");
     CLexicon* lexicon = get_lexicon();
     lexicon->Crab_2_slow();
@@ -694,6 +706,7 @@ void MainWindow::do_crab2_slow()
 }
 void MainWindow::do_crab3()
 {   PauseRedrawing pause(centralWidget());
+    stop_showing_parses();
     statusBar()->showMessage("Crab Nebula, phase 3: repair low entropy signatures.");
     CLexicon* lexicon = get_lexicon();
     lexicon->Crab_3();
@@ -711,6 +724,7 @@ void MainWindow::do_crab3()
 }
 void MainWindow::do_crab4()
 {   PauseRedrawing pause(centralWidget());
+    stop_showing_parses();
     statusBar()->showMessage("Crab 4: split complex morphemes.");
     CLexicon* lexicon = get_lexicon();
     lexicon->Crab_4();

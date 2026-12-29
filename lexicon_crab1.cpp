@@ -113,7 +113,7 @@ QString commonprefix (QString string1, QString string2)
             return string1.left(i);
         }
     }
-    return string1.right(shorterlength);
+    return string1.left(shorterlength);
 }
 
 // ==================== step 1    ======================================================  //
@@ -133,8 +133,14 @@ void CLexicon::step1b_make_protostem_objects_suffix_case(const QStringList* Word
     int i = 0;
     for (int p = 0; p<alphabetized_protostems.length(); p++){
         QString protostem = alphabetized_protostems[p];
-        while ( ! Words->at(i).startsWith(protostem))
+        const int previous_i = i;
+        while (i < Words->length() && ! Words->at(i).startsWith(protostem))
             i++;
+        if (i == Words->length()){      // no word begins with it: give it an empty interval
+            m_suffix_protostems->get_stem(protostem)->set_start_and_end_word(0,-1);
+            i = previous_i;
+            continue;
+        }
         int j = i;
         while (j < Words->length() && Words->at(j).startsWith(protostem)){
             j++;
@@ -149,8 +155,14 @@ void CLexicon::step1b_make_protostem_objects_prefix_case(const QStringList* Word
     int i = 0;
     for (int p = 0; p<alphabetized_protostems.length(); p++){
         QString this_protostem_t = alphabetized_protostems[p];
-        while (! Words->at(i).endsWith(this_protostem_t) ){
+        const int previous_i = i;
+        while (i < Words->length() && ! Words->at(i).endsWith(this_protostem_t) ){
             i++;
+        }
+        if (i == Words->length()){      // no word ends with it: give it an empty interval
+            m_prefix_protostems->get_stem(this_protostem_t)->set_start_and_end_word(0,-1);
+            i = previous_i;
+            continue;
         }
         int j = i;
         while (j < Words->length() && Words->at(j).endsWith( this_protostem_t ) ){
@@ -183,7 +195,7 @@ void CLexicon::step1_from_words_to_protostems()
         Words = get_word_collection()->get_end_sorted_list();
     }
     initialize_progress(Words->size());
-    m_Parse_map.clear();
+    clear_parses();
 
     for (int wordno = 0; wordno < Words->size() - 1; wordno++){
         if (wordno % 1000 == 0) { mark_progress(wordno);}
@@ -237,8 +249,7 @@ void CLexicon::step2a_scan_word_for_protostems_prefix_case(QString word){
     }
 }
 void CLexicon::step2_from_protostems_to_parses()
-{   initialize_progress(m_Words->get_count());
-    QString                     word;
+{   QString                     word;
     int                         wordno (0);
     const QStringList *  Words;
     if (m_suffix_flag){
@@ -246,13 +257,15 @@ void CLexicon::step2_from_protostems_to_parses()
     }else{
         Words = get_word_collection()->get_end_sorted_list();
     }
+    initialize_progress(Words->size());
 
     foreach (QString word, *Words){
         if (m_suffix_flag)
             step2a_scan_word_for_protostems_suffix_case(word);
         else
             step2a_scan_word_for_protostems_prefix_case(word);
-        mark_progress(wordno++);
+        if (wordno % 1000 == 0) { mark_progress(wordno);}
+        wordno++;
      }
 }
 /*...............................................................................//
