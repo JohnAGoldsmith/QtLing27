@@ -21,6 +21,7 @@ QWidget* MainWindow::create_shortcuts_panel()
             {"Ctrl+Q",       tr("Quit")},
             {"", tr("Display")},
             {"Ctrl+,",       tr("Show suffix signatures")},
+            {"Ctrl+.",       tr("Show prefix signatures")},
             {"Ctrl+G",       tr("Graph of signatures (on/off)")},
             {"Ctrl++, Ctrl+-", tr("Larger or smaller text")},
         }, {

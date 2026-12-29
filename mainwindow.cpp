@@ -362,6 +362,12 @@ void MainWindow::keyPressEvent(QKeyEvent* ke)
     case Qt::Key_8:
     {if (ke->modifiers() == Qt::ControlModifier)
         {
+            if (get_lexicon()->get_active_signature_collection()->get_count() == 0){
+                QMessageBox::information(this, tr("Sublexicon"),
+                    tr("A sublexicon is made from the stems of an analysis, and there is no analysis yet.\n\n"
+                       "Open a file, then find suffixes (Ctrl+S) or prefixes (Ctrl+P)."));
+                break;
+            }
             MainWindow* new_window = new MainWindow();
             CLexicon* sublexicon = get_lexicon()->build_sublexicon(new_window);
             m_lexicon_list.append(sublexicon);
@@ -545,10 +551,37 @@ void MainWindow::keyPressEvent(QKeyEvent* ke)
     }
     case Qt::Key_Period:
     {
-        display_epositive_prefix_signatures(get_lexicon());
+        display_prefix_signatures(get_lexicon());
         break;
     }
     }
+}
+// Copies the selected cells of the table that the user clicked last. Cells are separated by tabs, and rows
+// by line ends, so that they can be pasted into a spreadsheet.
+void MainWindow::copy_selected_cells()
+{
+    QModelIndexList cells;
+    if (m_last_table && m_last_table->selectionModel()) { cells = m_last_table->selectionModel()->selectedIndexes(); }
+    if (cells.isEmpty()) {
+        statusBar()->showMessage(tr("Nothing was copied: select some cells in a table first."), 10000);
+        return;
+    }
+    QMap<int, QMap<int, QString>> rows;
+    int first_column = cells.first().column();
+    int last_column = first_column;
+    for (const QModelIndex& cell : std::as_const(cells)) {
+        rows[cell.row()][cell.column()] = cell.data().toString();
+        first_column = qMin(first_column, cell.column());
+        last_column = qMax(last_column, cell.column());
+    }
+    QStringList lines;
+    for (const QMap<int, QString>& row : std::as_const(rows)) {
+        QStringList line;
+        for (int column = first_column; column <= last_column; column++) { line << row.value(column); }
+        lines << line.join('\t');
+    }
+    QApplication::clipboard()->setText(lines.join('\n'));
+    statusBar()->showMessage(tr("Cells copied: %1").arg(cells.size()), 10000);
 }
 void MainWindow::edit_preferences()
 {

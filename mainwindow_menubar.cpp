@@ -25,9 +25,7 @@ MainMenuBar::MainMenuBar(MainWindow *parent):
 
     editMenu = addMenu(tr("&Edit"));
 #ifndef QT_NO_CLIPBOARD
-    editMenu->addAction(parent->cutAct);
     editMenu->addAction(parent->copyAct);
-    editMenu->addAction(parent->pasteAct);
 #endif
     editMenu->addAction(parent->findAct);
     editMenu->addAction(parent->findLeftAct);

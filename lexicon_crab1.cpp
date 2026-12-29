@@ -186,17 +186,6 @@ void CLexicon::step1_from_words_to_protostems()
     initialize_progress(Words->size());
     m_Parse_map.clear();
 
-
-    /* this created a  bug, signatures with just one suffix, if a word occurred with a hyphen and no other suffixes
-    for (int wordno=0; wordno<Words->size()-1; wordno ++) {
-        if (wordno % 500 == 0) { mark_progress(wordno);}
-        this_word = Words->at(wordno);
-        next_word = Words->at(wordno+1);
-        // ideally this would skip words with a hyphen in them...
-        step1a_make_protostem_if_appropriate(this_word, next_word);
-    }
-    */
-
     int wordno = 0;
     int next_wordno = 0;
     while (wordno < Words->size()-1){

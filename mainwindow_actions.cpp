@@ -48,27 +48,18 @@ void MainWindow::createActions()
     exitAct->setStatusTip(tr("Exit the application"));
 
     /* --- EDIT --- */
-    // Cut
-    const QIcon cutIcon = QIcon::fromTheme("edit-cut", QIcon("../../../../QtLing/images/cut.png"));
-    cutAct = new QAction(cutIcon, tr("Cu&t"), this);
-    cutAct->setShortcuts(QKeySequence::Cut);
-    cutAct->setStatusTip(tr("Cut the current selection's contents to the "
-                            "clipboard"));
-
     // Copy
     // normal key shortcut removed, because we use it for finding compounds.
     const QIcon copyIcon = QIcon::fromTheme("edit-copy", QIcon("../../../../QtLing/images/copy.png"));
     copyAct = new QAction(copyIcon, tr("&Copy"), this);
     //copyAct->setShortcuts(QKeySequence::Copy);
-    copyAct->setStatusTip(tr("Copy the current selection's contents to the "
-                             "clipboard"));
-
-    // Paste
-    const QIcon pasteIcon = QIcon::fromTheme("edit-paste", QIcon("../../../../QtLing/images/paste.png"));
-    pasteAct = new QAction(pasteIcon, tr("&Paste"), this);
-    pasteAct->setShortcuts(QKeySequence::Paste);
-    pasteAct->setStatusTip(tr("Paste the clipboard's contents into the current "
-                              "selection"));
+    copyAct->setStatusTip(tr("Copy the selected cells of a table"));
+    connect(copyAct, &QAction::triggered, this, &MainWindow::copy_selected_cells);
+    // A click on the toolbar or the menu takes the focus away from the table, so we have to remember it.
+    connect(qApp, &QApplication::focusChanged, this, [this](QWidget*, QWidget* now) {
+        QTableView* table = qobject_cast<QTableView*>(now);
+        if (table && table->window() == this) { m_last_table = table; }
+    });
 
     // Find
     findAct = new QAction(tr("&Find in both tables"), this);
@@ -152,25 +143,23 @@ void MainWindow::createActions()
 
     // Crab Suffix Part 1: Control S
     const QIcon crab_suffix_1_Icon = QIcon::fromTheme("edit-paste", QIcon("./images/to-left.png"));
-    crab_suffix_1_Act = new QAction(crab_suffix_1_Icon, tr("&Crab suffix part 1"), this);
+    crab_suffix_1_Act = new QAction(crab_suffix_1_Icon, tr("Find suffixes"), this);
     crab_suffix_1_Act->setShortcut(QKeySequence(tr("Ctrl+S")));
-    crab_suffix_1_Act->setStatusTip(tr("Find suffix signatures part 1"));
+    crab_suffix_1_Act->setStatusTip(tr("Find suffixes and their signatures"));
     connect(crab_suffix_1_Act, &QAction::triggered, this, &MainWindow::do_crab1_suffixes);
 
     // Crab Prefix Part 1: Control P
     const QIcon crab_prefix_1_Icon = QIcon::fromTheme("edit-paste", QIcon("./images/to-right.png"));
-    crab_prefix_1_Act = new QAction(crab_prefix_1_Icon, tr("&Crab suffix part 1"), this);
+    crab_prefix_1_Act = new QAction(crab_prefix_1_Icon, tr("Find prefixes"), this);
     crab_prefix_1_Act->setShortcut(QKeySequence(tr("Ctrl+P")));
-    crab_prefix_1_Act->setStatusTip(tr("Find prefix signatures part 1"));
+    crab_prefix_1_Act->setStatusTip(tr("Find prefixes and their signatures"));
     connect(crab_prefix_1_Act, &QAction::triggered, this, &MainWindow::do_crab1_prefixes);
 
     // Create Tool Bar
     QToolBar* fileToolBar = addToolBar(tr("File"));
     fileToolBar->addAction(openAct);
     QToolBar* editToolBar = addToolBar(tr("Edit"));
-    editToolBar->addAction(cutAct);
     editToolBar->addAction(copyAct);
-    editToolBar->addAction(pasteAct);
 
     editToolBar->addAction(crab_suffix_1_Act);
     editToolBar->addAction(crab_prefix_1_Act);

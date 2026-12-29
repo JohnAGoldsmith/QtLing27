@@ -169,6 +169,7 @@ class MainWindow : public QMainWindow
     QString                                 m_name_of_data_file;
     QString                                 m_analyses_folder;  // every saved analysis is a folder inside this one
     QString                                 m_saved_folder;     // where the current analysis is saved; empty if it has changed since
+    QTableView*                             m_last_table = nullptr;     // the table that the user clicked last
     QStringList                             m_input_files;      // every file read so far; their words are pooled
     QStringList                             m_input_rules;      // for each of those files, the preprocessing rules it was read with
     QString                                 m_name_of_previous_data_file;
@@ -216,9 +217,7 @@ class MainWindow : public QMainWindow
     QAction *                               normalTextAct;
     QAction *                               exitAct;
 
-    QAction *                               cutAct;
     QAction *                               copyAct;
-    QAction *                               pasteAct;
     QAction *                               findAct;
     QAction *                               findLeftAct;
     QAction *                               findRightAct;
@@ -262,6 +261,7 @@ public:
     void                                    display_signature_graph_edges(CLexicon* );
     void                                    display_hypotheses(CLexicon*);
     void                                    edit_preferences();
+    void                                    copy_selected_cells();
     void                                    change_text_size(int change);   // see text_size.cpp
     void                                    apply_text_size();
     QWidget*                                create_shortcuts_panel();   // see shortcuts_panel.cpp
