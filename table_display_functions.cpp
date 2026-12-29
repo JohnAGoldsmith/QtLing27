@@ -4,6 +4,9 @@
 #include "graphics.h"
 #include "lxamodels.h"
 #include "Lexicon.h"
+#include "compound.h"
+#include "Word.h"
+#include "WordCollection.h"
 #include "parsemodel.h"
 #include "hypothesismodel.h"
 #include "signaturemodel_by_subsets.h"
@@ -18,6 +21,26 @@ void MainWindow::display_words()
     proxy_model->setSourceModel(m_word_model);
     m_tableView_upper_1->setModel(proxy_model);
     m_tableView_upper_1->set_data_type(e_data_words);
+}
+void MainWindow::display_compounds()
+{
+    const QMap<word_t, CompoundWord*>& compounds = m_my_lexicon->get_compounds()->get_map();
+    delete m_compound_model;
+    m_compound_model = new QStandardItemModel(0, 3, this);
+    m_compound_model->setHorizontalHeaderLabels({tr("Compound"), tr("word count"), tr("Parts")});
+    for (CompoundWord* compound : compounds) {
+        CWord* word = m_my_lexicon->get_words()->find_or_fail(compound->get_word());
+        QStandardItem* count = new QStandardItem;
+        count->setData(word ? word->count() : 0, Qt::DisplayRole);      // a number, so that it sorts as one
+        const QList<QStandardItem*> row = {new QStandardItem(compound->get_word()), count,
+                                           new QStandardItem(compound->composition_to_str(compound->get_compositions().first()))};
+        for (QStandardItem* item : row) { item->setEditable(false); }
+        m_compound_model->appendRow(row);
+    }
+    m_tableView_upper_1->setModel(m_compound_model);
+    m_tableView_upper_1->set_data_type(e_data_compound_words);
+    m_tableView_upper_1->sortByColumn(0, Qt::AscendingOrder);
+    m_tableView_upper_1->resizeColumnsToContents();
 }
 void MainWindow::display_parses(CLexicon* lexicon){
     m_parse_model = new parsemodel(m_my_lexicon->get_parses(), this);

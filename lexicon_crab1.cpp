@@ -176,8 +176,7 @@ void CLexicon::step1a_make_protostem_if_appropriate(QString this_word, QString n
 /*...............................................................................//
  * ...............................................................................*/
 void CLexicon::step1_from_words_to_protostems()
-{   word_t          this_word, next_word;
-    const QStringList *  Words;
+{   const QStringList *  Words;
     if (m_suffix_flag){
         Words = get_word_collection()->get_sorted_list();
     }else{
@@ -186,19 +185,9 @@ void CLexicon::step1_from_words_to_protostems()
     initialize_progress(Words->size());
     m_Parse_map.clear();
 
-    int wordno = 0;
-    int next_wordno = 0;
-    while (wordno < Words->size()-1){
+    for (int wordno = 0; wordno < Words->size() - 1; wordno++){
         if (wordno % 1000 == 0) { mark_progress(wordno);}
-        this_word = Words->at(wordno);
-        next_wordno = wordno + 1;
-        while (next_wordno < Words->size() && Words->at(next_wordno).contains('-')){
-            next_wordno++;
-        }
-        if (next_wordno >= Words->size()) { break; }
-        next_word = Words->at(next_wordno);
-        step1a_make_protostem_if_appropriate(this_word, next_word);
-        wordno = next_wordno;
+        step1a_make_protostem_if_appropriate(Words->at(wordno), Words->at(wordno + 1));
     }
 
     if (m_suffix_flag)
@@ -259,9 +248,6 @@ void CLexicon::step2_from_protostems_to_parses()
     }
 
     foreach (QString word, *Words){
-        if (word.contains('-')){
-            continue;
-        }
         if (m_suffix_flag)
             step2a_scan_word_for_protostems_suffix_case(word);
         else

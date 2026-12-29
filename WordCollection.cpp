@@ -31,18 +31,17 @@ bool new_reverse_string_compare(QString s1, QString s2)
     std::reverse(s2.begin(), s2.end());
     return s1 < s2;
 }
+// The analysis into stems and affixes works from these two lists. Words with a hyphen are left out of them,
+// but they remain in the collection.
 void CWordCollection::sort_word_lists()
 {   m_sorted_list.clear();
     m_end_sorted_list.clear();
     m_sorted_list.reserve(m_WordMap.size());
     foreach(QString word, m_WordMap.keys()){
-        m_sorted_list.append(word);
+        if (!word.contains('-')) { m_sorted_list.append(word); }
     }
     m_sorted_list.sort();
-    m_end_sorted_list.reserve(m_WordMap.size());
-    foreach(QString word, m_WordMap.keys()){
-        m_end_sorted_list.append(word);
-    }
+    m_end_sorted_list = m_sorted_list;
     std::sort(m_end_sorted_list.begin(),m_end_sorted_list.end(), new_reverse_string_compare);
 }
 //--------------------//

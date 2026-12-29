@@ -243,9 +243,6 @@ void LowerTableView::display_this_item( const  QModelIndex & index )
     case e_data_compound_words: {
         if (index.isValid()) {
             row = index.row();
-            column = index.column();
-            if (column == 0)
-                column = 1;
         }
         QString str_compound = index.sibling(row, 0).data().toString();
         CompoundWord* p_compound = this_lexicon->get_compounds()
@@ -255,7 +252,7 @@ void LowerTableView::display_this_item( const  QModelIndex & index )
                         "Cannot find compound word!";
             break;
         }
-        table_compound_composition(p_compound, column-1);
+        table_compound_composition(p_compound, 0);      // a hyphenated word has only one division into parts
         setModel(m_my_current_model);
         break;
 

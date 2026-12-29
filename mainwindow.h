@@ -170,6 +170,7 @@ class MainWindow : public QMainWindow
     QString                                 m_analyses_folder;  // every saved analysis is a folder inside this one
     QString                                 m_saved_folder;     // where the current analysis is saved; empty if it has changed since
     QTableView*                             m_last_table = nullptr;     // the table that the user clicked last
+    QStandardItemModel*                     m_compound_model = nullptr;
     QStringList                             m_input_files;      // every file read so far; their words are pooled
     QStringList                             m_input_rules;      // for each of those files, the preprocessing rules it was read with
     QString                                 m_name_of_previous_data_file;
@@ -253,6 +254,7 @@ public:
     void                                    display_prefix_stems(CLexicon*);
     void                                    display_suffix_signatures(CLexicon*);
     void                                    display_prefix_signatures(CLexicon*);
+    void                                    display_compounds();
     void                                    display_suffixal_protostems(CLexicon*);
     void                                    display_prefixal_protostem(CLexicon*);
     void                                    display_suffixal_sigpairs(CLexicon*);

@@ -61,7 +61,6 @@ void CLexicon::find_hyphenated_compounds(){
             }
             QString compound_string =  components.join("=");
             word->analyze_as_compound(components[0], components[1]);
-            //m_Compounds->add_compound_word(word, components); // 2023
         }
     }
 }

@@ -104,6 +104,9 @@ CLexicon::CLexicon(MainWindow * main_window, CLexicon* lexicon, bool suffix_flag
 }
 void  CLexicon::input_words(QMap<QString, int> word_counts){
     m_Words->input_words(word_counts);
+    for (auto iter = word_counts.cbegin(); iter != word_counts.cend(); ++iter) {
+        m_Compounds->add_if_hyphenated(iter.key());
+    }
 }
 bool CLexicon::test_if_analysis_has_been_done(){
     if (m_suffix_flag){

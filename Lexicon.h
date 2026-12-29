@@ -142,7 +142,7 @@ protected:
     CSignatureCollection *          m_Signatures;
     CSignatureCollection *          m_PrefixSignatures;
     CSignatureCollection *          m_VirtualSignatures; // a temporary group of "virtual signatures"; a signature is virtual if it is a proper subsignature of an empirical signature.
-    CompoundWordCollection *        m_Compounds;
+    CompoundWordCollection *        m_Compounds;                // the words with internal hyphens, and their parts
     CompoundComponentCollection *   m_CompoundComponents;
     QMap<QString, CParse*>          m_Raw_parses;
     //QList<CParse*> *                m_Parses; // get rid of this list, just use the QMap

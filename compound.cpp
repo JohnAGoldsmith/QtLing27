@@ -81,7 +81,7 @@ QString CompoundWord::composition_to_str(CompoundComposition *p_composition)
     foreach (CompoundComponent* component, *p_composition) {
         comp_list.append(component->get_word());
     }
-    return QString(comp_list.join('='));
+    return QString(comp_list.join(" + "));
 }
 
 // -------------- CompoundComponentCollection ---------------- //
@@ -106,7 +106,6 @@ CompoundComponent* CompoundComponentCollection::add_or_find_compound_component
     if (comp_iter == m_map_words_to_compound_components.constEnd()) {
         CompoundComponent* new_component = new CompoundComponent(str_word);
         m_map_words_to_compound_components.insert(str_word, new_component);
-        qDebug() << str_word<< 183;
         return new_component;
     } else {
         return comp_iter.value();
@@ -197,7 +196,6 @@ CompoundWord* CompoundWordCollection::add_compound_word
     if (iter == m_map.end()) {
         p_this_word = new CompoundWord(str_word);
         m_map.insert(str_word, p_this_word);
-        qDebug() << str_word << 276;
     } else {
         p_this_word = iter.value();
     }
@@ -220,6 +218,15 @@ CompoundWord* CompoundWordCollection::add_compound_word
 {
     QStringList composition_list = {part0, part1};
     return add_compound_word(whole, composition_list);
+}
+
+// A word with internal hyphens is an overt compound, of two or more parts. A word that begins or ends
+// with a hyphen, or has two in a row, is not: "con-", for example, is half of a word divided between two lines.
+void CompoundWordCollection::add_if_hyphenated(const word_t& word)
+{
+    if (!word.contains('-') || get_compound_word(word)) { return; }
+    const QStringList parts = word.split('-');
+    if (!parts.contains(QString())) { add_compound_word(word, parts); }
 }
 
 void CompoundWordCollection::remove_compound_word(CompoundWord* p_word)

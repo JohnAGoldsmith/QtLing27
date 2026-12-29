@@ -319,10 +319,7 @@ void UpperTableView::ShowModelsUpperTableView(const QModelIndex& index)
             return;
         }
         if (component == "Compound words"){
-            setModel(m_parent_window->m_proxy_models["Compound words"]);
-            //m_proxy_model->setSourceModel(m_parent_window->m_Models["Compound words"]);
-            set_data_type(e_data_compound_words);
-            sortByColumn(1,Qt::AscendingOrder);
+            m_parent_window->display_compounds();
             return;
         }
         if(component == "Parses"){
