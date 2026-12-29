@@ -899,6 +899,7 @@ void MainWindow::read_dx1_file (QTextStream & in_stream){
     while (!in_stream.atEnd()){
         QStringList items = in_stream.readLine().simplified().split(" ");
         QString word = items[0];
+        if (word.isEmpty()) { continue; }       // a blank line
         if (items.size()> 1) {
             bool ok;
             int count = items[1].toInt(&ok);
@@ -918,6 +919,7 @@ void MainWindow::read_text_file (QTextStream & in_stream){
     while (!in_stream.atEnd()){
         QStringList items = in_stream.readLine().simplified().split(" ");
         foreach (QString word, items){
+            if (word.isEmpty()) { continue; }   // a blank line
             if (word_counts.contains(word)){
                 word_counts[word] += 1;
             } else{

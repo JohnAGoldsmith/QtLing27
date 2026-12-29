@@ -8,9 +8,12 @@
 #include <QDoubleSpinBox>
 #include <QGridLayout>
 #include <QGroupBox>
+#include <QHeaderView>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMessageBox>
 #include <QPushButton>
+#include <QTableWidget>
 #include <QTabWidget>
 #include <QVBoxLayout>
 
@@ -44,6 +47,8 @@ QWidget* PreferencesDialog::create_word_rules_tab()
     explanation->setWordWrap(true);
     layout->addWidget(explanation);
 
+    layout->addWidget(create_replacements_box(), 1);
+
     QGroupBox* letters = new QGroupBox(tr("Letters and digits"));
     QGridLayout* letters_grid = new QGridLayout(letters);
     letters_grid->setColumnStretch(1, 1);
@@ -70,10 +75,74 @@ QWidget* PreferencesDialog::create_word_rules_tab()
     reset->setAutoDefault(false);
     connect(reset, &QPushButton::clicked, this, [this] { show_word_rules(WordRules()); });
     layout->addWidget(reset, 0, Qt::AlignLeft);
-    layout->addStretch(1);
 
     show_word_rules(stored_word_rules());
     return tab;
+}
+
+QWidget* PreferencesDialog::create_replacements_box()
+{
+    QGroupBox* box = new QGroupBox(tr("Replacements"));
+    QGridLayout* grid = new QGridLayout(box);
+    QLabel* explanation = new QLabel(tr("Made in this order, before the rules below. "
+                                        "\"Find\" is a regular expression. In \"Replace with\", \\1 stands for what "
+                                        "the first pair of parentheses matched. A space divides the word in two."));
+    explanation->setWordWrap(true);
+    grid->addWidget(explanation, 0, 0, 1, 2);
+
+    m_replacements = new QTableWidget(0, 2);
+    m_replacements->setHorizontalHeaderLabels({tr("Find"), tr("Replace with")});
+    m_replacements->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    m_replacements->setSelectionMode(QAbstractItemView::SingleSelection);
+    m_replacements->setMinimumHeight(130);
+    grid->addWidget(m_replacements, 1, 0);
+
+    QVBoxLayout* buttons = new QVBoxLayout;
+    const auto add_button = [&](const QString& text, auto action) {
+        QPushButton* button = new QPushButton(text);
+        button->setAutoDefault(false);
+        connect(button, &QPushButton::clicked, this, action);
+        buttons->addWidget(button);
+    };
+    add_button(tr("&Add"), [this] {
+        add_replacement(QString(), QString());
+        m_replacements->setFocus();
+        m_replacements->setCurrentCell(m_replacements->rowCount() - 1, 0);
+        m_replacements->editItem(m_replacements->currentItem());
+    });
+    add_button(tr("&Remove"),    [this] { remove_replacement(); });
+    add_button(tr("Move &Up"),   [this] { move_replacement(-1); });
+    add_button(tr("Move Do&wn"), [this] { move_replacement(1); });
+    buttons->addStretch(1);
+    grid->addLayout(buttons, 1, 1);
+    return box;
+}
+
+void PreferencesDialog::add_replacement(const QString& find, const QString& replace_with)
+{
+    const int row = m_replacements->rowCount();
+    m_replacements->insertRow(row);
+    m_replacements->setItem(row, 0, new QTableWidgetItem(find));
+    m_replacements->setItem(row, 1, new QTableWidgetItem(replace_with));
+}
+
+void PreferencesDialog::remove_replacement()
+{
+    if (m_replacements->currentRow() >= 0) { m_replacements->removeRow(m_replacements->currentRow()); }
+}
+
+void PreferencesDialog::move_replacement(int distance)
+{
+    const int from = m_replacements->currentRow();
+    const int to = from + distance;
+    if (from < 0 || to < 0 || to >= m_replacements->rowCount()) { return; }
+    const int column = m_replacements->currentColumn();
+    for (int n = 0; n < m_replacements->columnCount(); n++) {
+        QTableWidgetItem* moved = m_replacements->takeItem(from, n);
+        m_replacements->setItem(from, n, m_replacements->takeItem(to, n));
+        m_replacements->setItem(to, n, moved);
+    }
+    m_replacements->setCurrentCell(to, column);
 }
 
 // The list of marks can be edited only while its rule is checked.
@@ -90,6 +159,10 @@ void PreferencesDialog::add_marks_row(QGridLayout* grid, const QString& text, QC
 
 void PreferencesDialog::show_word_rules(const WordRules& rules)
 {
+    m_replacements->setRowCount(0);
+    for (const Replacement& replacement : rules.replacements) {
+        add_replacement(replacement.find, replacement.replace_with);
+    }
     m_lower_case->setChecked(rules.lower_case);
     m_digits->setCurrentIndex(m_digits->findData(int(rules.digits)));
     m_remove_preceding->setChecked(rules.remove_preceding);
@@ -150,6 +223,19 @@ void PreferencesDialog::reset_parameters()
 void PreferencesDialog::accept()
 {
     WordRules rules;
+    for (int row = 0; row < m_replacements->rowCount(); row++) {
+        const Replacement replacement{m_replacements->item(row, 0)->text(), m_replacements->item(row, 1)->text()};
+        if (replacement.find.isEmpty()) { continue; }
+        const QRegularExpression expression = replacement.expression();
+        if (!expression.isValid()) {
+            // the window stays open, so that the user can correct it
+            QMessageBox::warning(this, tr("Preferences"), tr("\"%1\" is not a valid regular expression:\n%2.")
+                                                              .arg(replacement.find, expression.errorString()));
+            m_replacements->setCurrentCell(row, 0);
+            return;
+        }
+        rules.replacements << replacement;
+    }
     rules.lower_case        = m_lower_case->isChecked();
     rules.digits            = DigitRule(m_digits->currentData().toInt());
     rules.remove_preceding  = m_remove_preceding->isChecked();

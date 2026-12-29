@@ -3,12 +3,17 @@
 #include <QCoreApplication>
 #include <QObject>
 #include <QSettings>
-#include <QStringList>
 #include <algorithm>
+
+QRegularExpression Replacement::expression() const
+{
+    // with this option, \w, \d and \b treat accented and non-Roman letters as letters
+    return QRegularExpression(find, QRegularExpression::UseUnicodePropertiesOption);
+}
 
 bool WordRules::is_active() const
 {
-    return lower_case || digits != DigitRule::Keep
+    return !replacements.isEmpty() || lower_case || digits != DigitRule::Keep
         || (remove_preceding && !preceding_marks.isEmpty())
         || (remove_internal && !internal_marks.isEmpty())
         || (remove_following && !following_marks.isEmpty());
@@ -18,6 +23,9 @@ QString WordRules::describe() const
 {
     if (!is_active()) { return QObject::tr("none"); }
     QStringList rules;
+    for (const Replacement& replacement : replacements) {
+        rules << QObject::tr("replace \"%1\" with \"%2\"").arg(replacement.find, replacement.replace_with);
+    }
     if (lower_case)                         { rules << QObject::tr("make lower case"); }
     if (digits == DigitRule::RemoveDigits)  { rules << QObject::tr("remove digits"); }
     if (digits == DigitRule::RemoveWords)   { rules << QObject::tr("leave out words that contain a digit"); }
@@ -33,7 +41,22 @@ QString WordRules::describe() const
     return rules.join("; ");
 }
 
-QString WordRules::apply(QString word) const
+QStringList WordRules::apply(const QString& word) const
+{
+    QString text = word;
+    for (const Replacement& replacement : replacements) {
+        text.replace(replacement.expression(), replacement.replace_with);
+    }
+    QStringList words;
+    const QStringList pieces = text.simplified().split(' ', Qt::SkipEmptyParts);
+    for (const QString& piece : pieces) {
+        const QString cleaned = clean(piece);
+        if (!cleaned.isEmpty()) { words << cleaned; }
+    }
+    return words;
+}
+
+QString WordRules::clean(QString word) const
 {
     const auto is_digit = [](QChar c) { return c.isDigit(); };
     if (digits == DigitRule::RemoveWords && std::any_of(word.cbegin(), word.cend(), is_digit)) { return QString(); }
@@ -66,16 +89,23 @@ QMap<QString, int> WordRules::apply(const QMap<QString, int>& word_counts) const
     if (!is_active()) { return word_counts; }
     QMap<QString, int> new_counts;
     for (auto iter = word_counts.cbegin(); iter != word_counts.cend(); ++iter) {
-        const QString word = apply(iter.key());
-        if (!word.isEmpty()) { new_counts[word] += iter.value(); }
+        const QStringList words = apply(iter.key());
+        for (const QString& word : words) { new_counts[word] += iter.value(); }
     }
     return new_counts;
 }
 
 WordRules stored_word_rules()
 {
-    const QSettings settings(QCoreApplication::organizationName(), QCoreApplication::applicationName());
+    QSettings settings(QCoreApplication::organizationName(), QCoreApplication::applicationName());
     WordRules rules;    // begins with the defaults
+    const int count = settings.beginReadArray("word_rules/replacements");
+    for (int n = 0; n < count; n++) {
+        settings.setArrayIndex(n);
+        const Replacement replacement{settings.value("find").toString(), settings.value("replace_with").toString()};
+        if (!replacement.find.isEmpty() && replacement.expression().isValid()) { rules.replacements << replacement; }
+    }
+    settings.endArray();
     rules.lower_case        = settings.value("word_rules/lower_case", rules.lower_case).toBool();
     const QString digits    = settings.value("word_rules/digits").toString();
     if (digits == "remove_digits")  { rules.digits = DigitRule::RemoveDigits; }
@@ -92,6 +122,14 @@ WordRules stored_word_rules()
 void store_word_rules(const WordRules& rules)
 {
     QSettings settings(QCoreApplication::organizationName(), QCoreApplication::applicationName());
+    settings.remove("word_rules/replacements");
+    settings.beginWriteArray("word_rules/replacements", rules.replacements.size());
+    for (int n = 0; n < rules.replacements.size(); n++) {
+        settings.setArrayIndex(n);
+        settings.setValue("find", rules.replacements[n].find);
+        settings.setValue("replace_with", rules.replacements[n].replace_with);
+    }
+    settings.endArray();
     settings.setValue("word_rules/lower_case", rules.lower_case);
     settings.setValue("word_rules/digits", rules.digits == DigitRule::RemoveDigits ? "remove_digits"
                                          : rules.digits == DigitRule::RemoveWords  ? "remove_words" : "keep");
