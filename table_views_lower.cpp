@@ -60,7 +60,10 @@ LowerTableView::LowerTableView(MainWindow * window)
   */
 void LowerTableView::display_this_item( const  QModelIndex & index )
 {
-    eDataType                  UpperView_data_type = m_parent_window->m_tableView_upper_1->get_data_type();
+    // The table that was clicked; the upper tables do not always show the same kind of thing.
+    TableView*                 clicked_table = qobject_cast<TableView*>(sender());
+    if (!clicked_table) { clicked_table = m_parent_window->m_tableView_upper_1; }
+    eDataType                  UpperView_data_type = clicked_table->get_data_type();
     QString                    word, stem, prefix, suffix, signature;
     CLexicon *                 this_lexicon = get_parent_window()->get_lexicon();
     int                        row(0), column(0);

@@ -54,8 +54,8 @@ void graphic_signature2::set_color(Qt::GlobalColor this_color){
 /////////////////////////////////////////////////////////////////////////////
 
 
-lxa_graphics_view::lxa_graphics_view(lxa_graphics_scene* this_scene, MainWindow* this_window):
-    QGraphicsView( static_cast<QGraphicsScene*> ( this_scene) )
+lxa_graphics_view::lxa_graphics_view(QGraphicsScene* this_scene, MainWindow* this_window):
+    QGraphicsView(this_scene)
 {
     m_main_window = this_window;
     m_scale =1;
@@ -67,10 +67,10 @@ lxa_graphics_view::lxa_graphics_view(lxa_graphics_scene* this_scene, MainWindow*
 
 };
 //--------------------------------------------------------------------------//
-void lxa_graphics_view::mousePressEvent(QMouseEvent* event)
+signature_graph_view::signature_graph_view(lxa_graphics_scene* this_scene, MainWindow* this_window):
+    lxa_graphics_view(this_scene, this_window)
 {
-    QGraphicsView::mousePressEvent(event);
-};
+}
 
 /*
 void lxa_graphics_view::set_graphics_scene(lxa_graphics_scene*  pScene)
@@ -701,26 +701,16 @@ void lxa_graphics_view::zoom_up()
 {
     m_x_scale *= 0.8;
     m_y_scale *= 0.8;
-    lxa_graphics_scene * p_scene =static_cast<lxa_graphics_scene*>(scene());
     scale(0.8,0.8);
-    if ( p_scene->m_focus_signature ){
-        graphic_signature2 * p_sig = p_scene->m_focus_graphic_signature;
-        QGraphicsView::ensureVisible(p_sig->boundingRect());
-    } else{
-        QGraphicsView::ensureVisible(0,0,10,10);
-
-    }
-    return;
 }
 
 void lxa_graphics_view::zoom_down()
 {
-        m_x_scale *= 1.2;
-        m_y_scale *= 1.2;
-        scale(1.2,1.2);
-        QGraphicsView::ensureVisible(0,0,10,10);
-
+    m_x_scale *= 1.2;
+    m_y_scale *= 1.2;
+    scale(1.2,1.2);
 }
+
 void lxa_graphics_view::reset_scale()
 {
     double new_scale = 1.0 / m_x_scale;
@@ -728,14 +718,32 @@ void lxa_graphics_view::reset_scale()
 
     m_x_scale = 1.0;
     m_y_scale = 1.0;
-
-    static_cast<lxa_graphics_scene*>(scene())->set_row_delta (225);
-    static_cast<lxa_graphics_scene*>(scene())->set_column_delta ( 200 ) ;
-
-
 }
 
+void signature_graph_view::zoom_up()
+{
+    lxa_graphics_view::zoom_up();
+    lxa_graphics_scene * p_scene =static_cast<lxa_graphics_scene*>(scene());
+    if ( p_scene->m_focus_signature ){
+        graphic_signature2 * p_sig = p_scene->m_focus_graphic_signature;
+        QGraphicsView::ensureVisible(p_sig->boundingRect());
+    } else{
+        QGraphicsView::ensureVisible(0,0,10,10);
+    }
+}
 
+void signature_graph_view::zoom_down()
+{
+    lxa_graphics_view::zoom_down();
+    QGraphicsView::ensureVisible(0,0,10,10);
+}
+
+void signature_graph_view::reset_scale()
+{
+    lxa_graphics_view::reset_scale();
+    static_cast<lxa_graphics_scene*>(scene())->set_row_delta (225);
+    static_cast<lxa_graphics_scene*>(scene())->set_column_delta ( 200 ) ;
+}
 
 //--------------------------------------------------------------------------//
 //  These functions work together.

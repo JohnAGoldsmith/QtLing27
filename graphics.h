@@ -288,29 +288,37 @@ public:
 //
 /////////////////////////////////////////////////////////////////////////////
 
+// What every graphic in the lower pane has in common. Each kind of graphic has a class derived from this one.
 class lxa_graphics_view : public QGraphicsView
 {   friend:: lxa_graphics_scene;
 
-    QList<QList<CSignature*>*>      m_signature_lattice;
+protected:
     MainWindow *                    m_main_window;
     double                          m_scale;
     double                          m_x_scale;
     double                          m_y_scale;
-    void                            mousePressEvent(QMouseEvent*);
 
 public:
-                                    lxa_graphics_view(lxa_graphics_scene* my_scene, MainWindow * );
+                                    lxa_graphics_view(QGraphicsScene* my_scene, MainWindow * );
     void                            expand() {scale(1.25,1.25);}
     void                            contract() {scale(0.8,0.8);}
     void                            move_up() ;
     void                            move_down() {translate(0,-50);}
     void                            move_left() {translate(-50,0);}
     void                            move_right() {translate(50,0);}
-    void                            zoom_up();
-    void                            zoom_down();
-    void                            reset_scale();
+    virtual void                    zoom_up();
+    virtual void                    zoom_down();
+    virtual void                    reset_scale();
+};
 
-
+// The graph of signatures. Its scene is always an lxa_graphics_scene.
+class signature_graph_view : public lxa_graphics_view
+{
+public:
+                                    signature_graph_view(lxa_graphics_scene* my_scene, MainWindow * );
+    void                            zoom_up() override;
+    void                            zoom_down() override;
+    void                            reset_scale() override;
 };
 
 /////////////////////////////////////////////////////////////////////////////
@@ -337,7 +345,7 @@ public:
 class lxa_graphics_scene : public QGraphicsScene
 {
     Q_OBJECT
-    friend                                  lxa_graphics_view;
+    friend                                  signature_graph_view;
 
     MainWindow*                             m_main_window;
     CLexicon*                               m_lexicon;

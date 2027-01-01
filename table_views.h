@@ -23,6 +23,12 @@ public:
 
     eDataType               get_data_type()                             {return m_data_type;}
     void                    set_data_type(eDataType type)               {m_data_type = type;}
+
+    void                    reset() override;
+protected:
+    void                    selectionChanged(const QItemSelection& selected, const QItemSelection& deselected) override;
+signals:
+    void                    selection_changed();        // also when the selection is lost because the table has new contents
 };
 
 

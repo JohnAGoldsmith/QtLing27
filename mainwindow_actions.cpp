@@ -98,6 +98,14 @@ void MainWindow::createActions()
     normalTextAct->setShortcut(QKeySequence("Ctrl+0"));
     normalTextAct->setStatusTip(tr("Return the text in the tables to its normal size"));
 
+    // The pages of the lower pane. The button shows the name of the page that is on the screen.
+    nextPageAct = new QAction(tr("Table"), this);
+    connect(nextPageAct, &QAction::triggered, this, &MainWindow::show_next_lower_page);
+    nextPageAct->setShortcut(QKeySequence("Ctrl+G"));
+    nextPageAct->setToolTip(tr("Go to the next page of the lower pane (Ctrl+G)"));
+    nextPageAct->setStatusTip(tr("Go to the next page of the lower pane"));
+    addAction(nextPageAct);         // so that Ctrl+G works even if the toolbar is hidden
+
     /* --- HELP --- */
     // About
     aboutAct = new QAction(tr("&About"), this);
@@ -169,6 +177,8 @@ void MainWindow::createActions()
     editToolBar->addAction(crab_suffix_1_Act);
     editToolBar->addAction(crab_prefix_1_Act);
     editToolBar->addAction(crab_MDL_Act);
+    QToolBar* pageToolBar = addToolBar(tr("Lower pane"));
+    pageToolBar->addAction(nextPageAct);
 
 
  }

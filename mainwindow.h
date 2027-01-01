@@ -19,6 +19,7 @@
 #include "signaturemodel.h"
 #include "stemmodel.h"
 #include "affixmodel.h"
+#include "letter_distribution.h"
 
 
 
@@ -40,6 +41,9 @@ class QTextEdit;
 class QTreeView;
 class MainWindow;
 class lxa_graphics_view;
+class signature_graph_view;
+class letter_distribution_view;
+class QStackedWidget;
 class lxa_graphics_scene;
 class LxaStandardItemModel;
 class LxaSortFilterProxyModel;
@@ -196,10 +200,16 @@ class MainWindow : public QMainWindow
     LeftSideTreeView *                      m_leftTreeView;
 
     lxa_graphics_scene *                    m_graphics_scene;
-    lxa_graphics_view *                     m_graphics_view;
+    signature_graph_view *                  m_graphics_view;
+    letter_distribution_view *              m_letter_view;      // see letter_distribution_view.cpp
+    TableView *                             m_signature_table = nullptr;    // the table whose selection the letter page shows
+    QStringList                             m_signatures_in_letter_page;
+    QList<LetterDistribution>               m_corpus_letters;               // computed once for each corpus; empty until then
+    int                                     m_corpus_letters_word_count = 0;
+    QStackedWidget *                        m_lower_pages;      // the table and the graphics; see lower_pages.cpp
     //QTreeView *                             m_treeView_for_signatures;
 
-    bool                                    m_graphic_display_flag;
+    bool                                    m_graphic_display_flag;     // true when the signature graph is showing
     QStandardItemModel *                    m_treeModel;
     signature_tree_model *                  m_tree_model_for_signatures;
 
@@ -213,6 +223,7 @@ class MainWindow : public QMainWindow
     QAction *                               openAct;
     QAction *                               saveAsAct;
     QAction *                               chartAct;
+    QAction *                               nextPageAct;
     QAction *                               preferencesAct;
     QAction *                               largerTextAct;
     QAction *                               smallerTextAct;
@@ -269,6 +280,13 @@ public:
     void                                    change_text_size(int change);   // see text_size.cpp
     void                                    apply_text_size();
     QWidget*                                create_shortcuts_panel();   // see shortcuts_panel.cpp
+    QWidget*                                create_lower_pages();       // see lower_pages.cpp
+    void                                    add_lower_page(QWidget* page, const QString& name);
+    void                                    show_lower_page(int page_number);
+    void                                    show_next_lower_page();
+    lxa_graphics_view*                      current_graphics_view() const;
+    void                                    follow_signature_selections();  // see letter_distribution_view.cpp
+    QList<LetterDistribution>               get_letter_distributions();
     void                                    do_crab1();
     CLexicon*                               get_lexicon()                       { return m_my_lexicon;  }
     QList<CLexicon*>*                       get_lexica()                        { return& m_lexicon_list; }

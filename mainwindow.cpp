@@ -43,6 +43,7 @@
 #include <QSortFilterProxyModel>
 #include "mainwindow.h"
 #include "graphics.h"
+#include "letter_distribution_view.h"
 #include "generaldefinitions.h"
 #include "lxamodels.h"
 #include "mainwindow_find.h"
@@ -143,7 +144,7 @@ MainWindow::MainWindow()
 
     m_tableView_lower                       = new LowerTableView (this);
     m_graphics_scene                        = new lxa_graphics_scene( this, lexicon);
-    m_graphics_view                         = new lxa_graphics_view(m_graphics_scene, this);
+    m_graphics_view                         = new signature_graph_view(m_graphics_scene, this);
     m_graphic_display_flag                  = false;             // toggle with Ctrl-G
     m_graphics_scene->set_signature_collection(get_lexicon()->get_signatures());
 
@@ -164,7 +165,7 @@ MainWindow::MainWindow()
     m_top_rightSplitter->setStretchFactor(2,3);
 
     m_bottom_rightSplitter = new QSplitter(Qt::Horizontal);
-    m_bottom_rightSplitter->addWidget(m_tableView_lower);
+    m_bottom_rightSplitter->addWidget(create_lower_pages());
     //m_bottom_rightSplitter->addWidget(m_treeView_for_signatures);
 
     // entire right side:
@@ -409,44 +410,25 @@ void MainWindow::keyPressEvent(QKeyEvent* ke)
         read_previous_data_file();
         break;
     }
-    case Qt::Key_G:
-    {
-        if (m_graphic_display_flag==false){
-            m_rightSplitter->replaceWidget(1,m_graphics_view);
-            m_graphics_view->centerOn(0,1000);// this should be fixed so that the initial showing of the graphic is done right.
-            m_graphic_display_flag = true;
-            m_rightSplitter->setFocus();
-            QList<int> sizes;
-            sizes<< 200 << 500;
-            m_rightSplitter->setSizes(sizes);
-        } else{
-            m_rightSplitter->replaceWidget(1,m_tableView_lower);
-            m_graphic_display_flag = false;
-            QList<int> sizes;
-            sizes<< 500 << 200;
-            m_rightSplitter->setSizes(sizes);
-        }
-        break;
-    }
     case Qt::Key_H:
     {
         QMainWindow::keyPressEvent(ke);
         break;
     }
     case Qt::Key_I: {
-        m_graphics_scene->narrow_columns();
+        if (m_graphic_display_flag) { m_graphics_scene->narrow_columns(); }
             break;
     }
     case Qt::Key_J: {
-        m_graphics_scene->move_rows_apart();
+        if (m_graphic_display_flag) { m_graphics_scene->move_rows_apart(); }
             break;
     }
     case Qt::Key_K: {
-        m_graphics_scene->move_rows_closer();
+        if (m_graphic_display_flag) { m_graphics_scene->move_rows_closer(); }
         break;
     }
     case Qt::Key_L:    {
-        m_graphics_view->zoom_up();
+        if (current_graphics_view()) { current_graphics_view()->zoom_up(); }
         break;
     }
     case Qt::Key_O:{
@@ -500,7 +482,7 @@ void MainWindow::keyPressEvent(QKeyEvent* ke)
     }
     case Qt::Key_U:
     {
-        m_graphics_scene->widen_columns();
+        if (m_graphic_display_flag) { m_graphics_scene->widen_columns(); }
         break;
     }
     case Qt::Key_W:
@@ -514,7 +496,7 @@ void MainWindow::keyPressEvent(QKeyEvent* ke)
     }
     case Qt::Key_Y:
     {   // toggle flag for sliding signature icons to the left when they become in-use.
-        m_graphics_scene->toggle_signature_slide_flag();
+        if (m_graphic_display_flag) { m_graphics_scene->toggle_signature_slide_flag(); }
         break;
     }
     case Qt::Key_Z:
@@ -537,12 +519,12 @@ void MainWindow::keyPressEvent(QKeyEvent* ke)
     }
     case Qt::Key_Semicolon:
     {
-        m_graphics_view->zoom_down();
+        if (current_graphics_view()) { current_graphics_view()->zoom_down(); }
         break;
     }
     case Qt::Key_Exclam:
     {
-        m_graphics_view->reset_scale();
+        if (current_graphics_view()) { current_graphics_view()->reset_scale(); }
         break;
     }
     case Qt::Key_Comma:
@@ -940,6 +922,7 @@ void MainWindow::input_words(const QMap<QString, int>& word_counts, const WordRu
     m_word_model = new wordmodel(get_lexicon()->get_word_collection());
     m_word_model_proxy_1 ->setSourceModel(m_word_model);
     m_word_model_proxy_2 ->setSourceModel(m_word_model);
+    m_letter_view->update_soon();
 }
 void MainWindow::read_dx1_file (QTextStream & in_stream){
     QMap<QString, int> word_counts;

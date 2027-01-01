@@ -34,6 +34,8 @@ HEADERS += allosignatures.h \
            Lexicon.h \
            hypothesismodel.h \
            latex.h \
+           letter_distribution.h \
+           letter_distribution_view.h \
            log2.h \
            lxamodels.h \
            mainwindow.h \
@@ -86,6 +88,7 @@ SOURCES += allosignatures.cpp \
            hypothesismodel.cpp \
            latex.cpp \
            left_tree_view.cpp \
+           letter_distribution_view.cpp \
            lexicon_crab1.cpp \
            lexicon_crab2.cpp \
            lexicon_crab3_low_entropy_signatures.cpp \
@@ -95,6 +98,7 @@ SOURCES += allosignatures.cpp \
            lexicon_json.cpp \
            lexicon_output.cpp \
            lexicon_sublexicon.cpp \
+           lower_pages.cpp \
            lxamodels.cpp \
            main.cpp \
            mainwindow.cpp \

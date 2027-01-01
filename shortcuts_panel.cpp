@@ -22,7 +22,7 @@ QWidget* MainWindow::create_shortcuts_panel()
             {"", tr("Display")},
             {"Ctrl+,",       tr("Show suffix signatures")},
             {"Ctrl+.",       tr("Show prefix signatures")},
-            {"Ctrl+G",       tr("Graph of signatures (on/off)")},
+            {"Ctrl+G",       tr("Next page: table, graph, letters")},
             {"Ctrl++, Ctrl+-", tr("Larger or smaller text")},
         }, {
             {"", tr("Analysis")},
