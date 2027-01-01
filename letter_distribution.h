@@ -13,7 +13,8 @@ struct LetterDistribution
     QMap<QChar, int>    counts;
     int                 total = 0;
 
-    void                add(QChar letter)               { counts[letter]++; total++; }
+    // Hyphens are left out.
+    void                add(QChar letter)               { if (letter != '-') { counts[letter]++; total++; } }
     double              share(QChar letter) const       { return total ? double(counts.value(letter)) / total : 0; }
 };
 
