@@ -46,6 +46,7 @@ HEADERS += allosignatures.h \
            preferences_dialog.h \
            parsings.h \
            Signature.h \
+           signature_chart.h \
            SignatureCollection.h \
            Stem.h \
            StemCollection.h \
@@ -113,6 +114,7 @@ SOURCES += allosignatures.cpp \
            shortcuts_panel.cpp \
            Signature.cpp \
            sig_pair.cpp \
+           signature_chart.cpp \
            signature_graph.cpp \
            SignatureCollection.cpp \
            Stem.cpp \
@@ -135,4 +137,5 @@ SOURCES += allosignatures.cpp \
            word_rules.cpp \
            WordCollection.cpp \
            tableview.cpp \
-           wordmodel.cpp
+           wordmodel.cpp \
+           write_chart.cpp

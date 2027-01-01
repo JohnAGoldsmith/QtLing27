@@ -34,6 +34,11 @@ void MainWindow::createActions()
     saveAsAct->setShortcut(QKeySequence("Ctrl+Shift+S"));
     saveAsAct->setStatusTip(tr("Save the stems, signatures and affixes in a new folder"));
 
+    // Signature chart
+    chartAct = new QAction(tr("Signature &Chart..."), this);
+    connect(chartAct, &QAction::triggered, this, &MainWindow::write_signature_chart);
+    chartAct->setStatusTip(tr("Write a LaTeX chart of the signatures that contain the most robust signature"));
+
     // Preferences
     preferencesAct = new QAction(tr("&Preferences..."), this);
     connect(preferencesAct, &QAction::triggered, this, &MainWindow::edit_preferences);

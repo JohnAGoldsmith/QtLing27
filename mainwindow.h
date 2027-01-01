@@ -212,6 +212,7 @@ class MainWindow : public QMainWindow
     MainMenuBar *                           m_main_menu_bar;
     QAction *                               openAct;
     QAction *                               saveAsAct;
+    QAction *                               chartAct;
     QAction *                               preferencesAct;
     QAction *                               largerTextAct;
     QAction *                               smallerTextAct;
@@ -302,6 +303,7 @@ private slots:
     void                                    newFile();
     void                                    read_file_do_crab();
     bool                                    saveAs();
+    void                                    write_signature_chart();    // see write_chart.cpp
 
     void                                    read_stems_and_words();
 

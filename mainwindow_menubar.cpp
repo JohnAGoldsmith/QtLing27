@@ -18,6 +18,7 @@ MainMenuBar::MainMenuBar(MainWindow *parent):
     fileMenu->addAction(parent->openAct);
     fileMenu->addSeparator();
     fileMenu->addAction(parent->saveAsAct);
+    fileMenu->addAction(parent->chartAct);
     fileMenu->addSeparator();
     fileMenu->addAction(parent->preferencesAct);
     fileMenu->addSeparator();
