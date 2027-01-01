@@ -3,7 +3,6 @@
 #include "letter_distribution_view.h"
 
 #include <QGraphicsSceneHoverEvent>
-#include <QHeaderView>
 #include <QPainter>
 #include <QScrollBar>
 #include <QSet>
@@ -13,7 +12,6 @@
 #include "Signature.h"
 #include "SignatureCollection.h"
 #include "Stem.h"
-#include "table_views.h"
 #include "Word.h"
 #include "WordCollection.h"
 
@@ -221,37 +219,6 @@ void letter_distribution_view::draw()
 //      What the page shows
 // ---------------------------------------------------------------------------------------------
 
-// The names of signatures that are selected in the table, from top to bottom.
-// Cells in other columns do not count.
-static QStringList selected_signature_names(const QTableView* table)
-{
-    QMap<int, QString> names;
-    const QModelIndexList cells = table->selectionModel() ? table->selectionModel()->selectedIndexes() : QModelIndexList();
-    for (const QModelIndex& cell : cells) {
-        const QString name = cell.data().toString();
-        if (!name.isEmpty()
-                && table->model()->headerData(cell.column(), Qt::Horizontal).toString() == "Signature") {
-            names[cell.row()] = name;
-        }
-    }
-    return names.values();
-}
-
-void MainWindow::follow_signature_selections()
-{
-    for (TableView* table : {m_tableView_upper_1, m_tableView_upper_2, m_tableView_upper_3}) {
-        // The page follows the table in which the user last selected or clicked something.
-        auto use_this_table = [this, table] {
-            if (table->selectionModel() && table->selectionModel()->hasSelection()) { m_signature_table = table; }
-            m_letter_view->update_soon();
-        };
-        connect(table, &TableView::selection_changed, this, use_this_table);
-        connect(table, &QTableView::clicked, this, use_this_table);
-        connect(table->horizontalHeader(), &QHeaderView::sortIndicatorChanged,
-                m_letter_view, &letter_distribution_view::update_soon);
-    }
-}
-
 QList<LetterDistribution> MainWindow::get_letter_distributions()
 {
     CLexicon* lexicon = get_lexicon();
@@ -273,17 +240,10 @@ QList<LetterDistribution> MainWindow::get_letter_distributions()
         m_corpus_letters_word_count = words->get_count();
     }
     QList<LetterDistribution> result = m_corpus_letters;
-    if (!m_signature_table) { return result; }
-
-    // If only other cells are selected, such as a stem count, that was probably a slip: nothing changes.
-    const QStringList names = selected_signature_names(m_signature_table);
-    const bool nothing_selected = !m_signature_table->selectionModel() || !m_signature_table->selectionModel()->hasSelection();
-    if (!names.isEmpty() || nothing_selected) { m_signatures_in_letter_page = names; }
-
-    // The second table always shows signatures, of the same kind as the others.
-    const bool prefixes = m_tableView_upper_2->get_data_type() == e_data_prefixal_signatures;
-    CSignatureCollection* signatures = prefixes ? lexicon->get_prefix_signatures() : lexicon->get_suffixal_signatures();
-    for (const QString& name : std::as_const(m_signatures_in_letter_page)) {
+    const bool prefixes = prefix_signatures_are_displayed();
+    CSignatureCollection* signatures = get_displayed_signatures();
+    const QStringList names = get_selected_signatures();
+    for (const QString& name : names) {
         CSignature* signature = signatures->find_or_fail(name);
         if (!signature) { continue; }
         LetterDistribution distribution;

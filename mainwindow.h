@@ -43,6 +43,7 @@ class MainWindow;
 class lxa_graphics_view;
 class signature_graph_view;
 class letter_distribution_view;
+class signature_similarity_view;
 class QStackedWidget;
 class lxa_graphics_scene;
 class LxaStandardItemModel;
@@ -202,8 +203,9 @@ class MainWindow : public QMainWindow
     lxa_graphics_scene *                    m_graphics_scene;
     signature_graph_view *                  m_graphics_view;
     letter_distribution_view *              m_letter_view;      // see letter_distribution_view.cpp
-    TableView *                             m_signature_table = nullptr;    // the table whose selection the letter page shows
-    QStringList                             m_signatures_in_letter_page;
+    signature_similarity_view *             m_similarity_view;  // see signature_similarity_view.cpp
+    TableView *                             m_signature_table = nullptr;    // the table whose selection the lower pages show
+    QStringList                             m_selected_signatures;
     QList<LetterDistribution>               m_corpus_letters;               // computed once for each corpus; empty until then
     int                                     m_corpus_letters_word_count = 0;
     QStackedWidget *                        m_lower_pages;      // the table and the graphics; see lower_pages.cpp
@@ -285,8 +287,11 @@ public:
     void                                    show_lower_page(int page_number);
     void                                    show_next_lower_page();
     lxa_graphics_view*                      current_graphics_view() const;
-    void                                    follow_signature_selections();  // see letter_distribution_view.cpp
-    QList<LetterDistribution>               get_letter_distributions();
+    void                                    follow_signature_selections();  // see selected_signatures.cpp
+    QStringList                             get_selected_signatures();
+    bool                                    prefix_signatures_are_displayed() const;
+    CSignatureCollection*                   get_displayed_signatures();
+    QList<LetterDistribution>               get_letter_distributions();     // see letter_distribution_view.cpp
     void                                    do_crab1();
     CLexicon*                               get_lexicon()                       { return m_my_lexicon;  }
     QList<CLexicon*>*                       get_lexica()                        { return& m_lexicon_list; }

@@ -7,6 +7,7 @@
 #include <QStatusBar>
 
 #include "mainwindow.h"
+#include "signature_similarity_view.h"
 
 namespace {
 
@@ -72,7 +73,8 @@ void MainWindow::apply_text_size()
     const int change = stored_text_size_change();
     // The lower table is listed by name because it leaves the window while the graph is shown.
     const QList<QTableView*> tables = {m_tableView_upper_1, m_tableView_upper_2, m_tableView_upper_3,
-                                       m_tableView_upper_left_old, m_tableView_upper_right, m_tableView_lower};
+                                       m_tableView_upper_left_old, m_tableView_upper_right, m_tableView_lower,
+                                       m_similarity_view->get_table()};
     for (QTableView* table : tables) { change_table(table, change); }
     m_leftTreeView->setFont(changed_font(m_leftTreeView, change));
     m_leftTreeView->resizeColumnToContents(0);

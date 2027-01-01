@@ -9,6 +9,7 @@
 #include "graphics.h"
 #include "letter_distribution_view.h"
 #include "mainwindow.h"
+#include "signature_similarity_view.h"
 #include "table_views.h"
 
 void MainWindow::add_lower_page(QWidget* page, const QString& name)
@@ -24,6 +25,8 @@ QWidget* MainWindow::create_lower_pages()
     add_lower_page(m_graphics_view, tr("Signature graph"));
     m_letter_view = new letter_distribution_view(this);
     add_lower_page(m_letter_view, tr("Letter distributions"));
+    m_similarity_view = new signature_similarity_view(this);
+    add_lower_page(m_similarity_view, tr("Similarity"));
     follow_signature_selections();
     return m_lower_pages;
 }

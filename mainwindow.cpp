@@ -44,6 +44,7 @@
 #include "mainwindow.h"
 #include "graphics.h"
 #include "letter_distribution_view.h"
+#include "signature_similarity_view.h"
 #include "generaldefinitions.h"
 #include "lxamodels.h"
 #include "mainwindow_find.h"
@@ -923,6 +924,7 @@ void MainWindow::input_words(const QMap<QString, int>& word_counts, const WordRu
     m_word_model_proxy_1 ->setSourceModel(m_word_model);
     m_word_model_proxy_2 ->setSourceModel(m_word_model);
     m_letter_view->update_soon();
+    m_similarity_view->update_soon();
 }
 void MainWindow::read_dx1_file (QTextStream & in_stream){
     QMap<QString, int> word_counts;

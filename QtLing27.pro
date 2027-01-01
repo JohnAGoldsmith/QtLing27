@@ -49,6 +49,8 @@ HEADERS += allosignatures.h \
            parsings.h \
            Signature.h \
            signature_chart.h \
+           signature_similarity.h \
+           signature_similarity_view.h \
            SignatureCollection.h \
            Stem.h \
            StemCollection.h \
@@ -115,11 +117,14 @@ SOURCES += allosignatures.cpp \
            preferences_dialog.cpp \
            parsings.cpp \
            save_analysis.cpp \
+           selected_signatures.cpp \
            shortcuts_panel.cpp \
            Signature.cpp \
            sig_pair.cpp \
            signature_chart.cpp \
            signature_graph.cpp \
+           signature_similarity.cpp \
+           signature_similarity_view.cpp \
            SignatureCollection.cpp \
            Stem.cpp \
            StemCollection.cpp \
